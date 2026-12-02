@@ -1,0 +1,391 @@
+name: ragwatch
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.6-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ragwatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ragwatch}
+      POSTGRES_DB: ragwatch
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ragwatch -d ragwatch"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api: &api
+    build: .
+    image: ${RAGWATCH_STABLE_IMAGE:-}
+    restart: unless-stopped
+    # uvicorn's 10 s graceful shutdown, then the closers (keeper, holder and dependency-probe
+    # joins of 2 s each, the request-log drain of up to 5 s plus a running write's 2 s wait and
+    # 2 s statement timeout, the pool's close, and last the telemetry flush of up to 2 s): about
+    # 27 s. Docker's default 10 s would kill the process mid-shutdown.
+    stop_grace_period: 30s
+    env_file:
+      - path: .env
+        required: false
+    environment: &api-environment
+      RAGWATCH_DATABASE_URL: postgresql://ragwatch:${POSTGRES_PASSWORD:-ragwatch}@postgres:5432/ragwatch
+      RAGWATCH_OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      RAGWATCH_OMNIROUTE_BASE_URL: ${RAGWATCH_OMNIROUTE_BASE_URL:-http://host.docker.internal:20128/v1}
+      RAGWATCH_OLLAMA_KEEP_ALIVE: ${RAGWATCH_OLLAMA_KEEP_ALIVE:-24h}
+      RAGWATCH_MODEL_CACHE_DIR: /home/app/.cache/ragwatch/models
+      RAGWATCH_RELEASE: ${RAGWATCH_RELEASE:-dev}
+      RAGWATCH_RETRIEVAL_CONFIG: ${RAGWATCH_RETRIEVAL_CONFIG:-config/retrieval.yaml}
+      RAGWATCH_JUDGE_SAMPLE_RATE: ${RAGWATCH_JUDGE_SAMPLE_RATE:-0.2}
+      # OTLP/HTTP endpoint for traces and logs, by default the otel-collector service. It is set
+      # through API_OTEL_ENDPOINT, a compose-only name, so that a host-side RAGWATCH_OTEL_ENDPOINT
+      # in .env (for an API run on the host, say 127.0.0.1) cannot leak in: this value overrides
+      # env_file. A replacement must be reachable from this container; set but empty, it turns
+      # export off.
+      RAGWATCH_OTEL_ENDPOINT: ${API_OTEL_ENDPOINT-http://otel-collector:4318}
+      # Fault injection for drills only (README, Fault injection): added latency per stage, e.g.
+      # RAGWATCH_FAULT_STAGE_DELAY_MS=fuse=8000 docker compose up -d --no-deps api. Off unless set
+      # in the shell or .env; /readyz lists it and the api logs it at WARNING on startup.
+      RAGWATCH_FAULT_STAGE_DELAY_MS: ${RAGWATCH_FAULT_STAGE_DELAY_MS:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${RAGWATCH_API_PORT:-8100}:8000"
+    volumes:
+      - models:/home/app/.cache/ragwatch
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck: &api-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  api-canary:
+    <<: *api
+    image: ${RAGWATCH_CANARY_IMAGE:-}
+    profiles: ["canary"]
+    environment:
+      <<: *api-environment
+      RAGWATCH_RELEASE: ${RAGWATCH_CANARY_RELEASE:-dev-canary}
+      RAGWATCH_VARIANT: canary
+      RAGWATCH_RETRIEVAL_CONFIG: ${RAGWATCH_CANARY_RETRIEVAL_CONFIG:-${RAGWATCH_RETRIEVAL_CONFIG:-config/retrieval.yaml}}
+      RAGWATCH_FAULT_STAGE_DELAY_MS: ${RAGWATCH_CANARY_FAULT_STAGE_DELAY_MS:-}
+    ports: []
+    # Wait for the stable API to populate the shared model cache before reading it.
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      <<: *api-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"]
+
+  nginx:
+    image: nginx:1.30.3-alpine
+    profiles: ["canary"]
+    restart: unless-stopped
+    volumes:
+      - ./deploy/nginx:/etc/nginx/conf.d:ro
+    tmpfs:
+      - /etc/nginx/routing
+    ports:
+      - "127.0.0.1:${RAGWATCH_CANARY_PORT:-8102}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/nginx-healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # The periodic jobs (judge, drift, retention; README, Worker): the api's image and
+  # environment, with a scheduler instead of the HTTP API. It serves its own /healthz, /readyz
+  # and /metrics on 8001, which Prometheus scrapes over the compose network.
+  worker:
+    build: .
+    image: ${RAGWATCH_STABLE_IMAGE:-}
+    command: ["ragwatch", "worker", "--host", "0.0.0.0", "--port", "8001"]
+    restart: unless-stopped
+    # An admitted judge attempt can finish both model calls before the worker closes. Each
+    # HTTP read can wait for up to one read timeout after the streaming deadline.
+    stop_grace_period: 90s
+    mem_limit: 512m
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RAGWATCH_DATABASE_URL: postgresql://ragwatch:${POSTGRES_PASSWORD:-ragwatch}@postgres:5432/ragwatch
+      RAGWATCH_OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      RAGWATCH_OLLAMA_KEEP_ALIVE: ${RAGWATCH_OLLAMA_KEEP_ALIVE:-24h}
+      RAGWATCH_RELEASE: ${RAGWATCH_RELEASE:-dev}
+      # The worker's own compose-only name for the OTLP/HTTP endpoint, for the reason of the
+      # api's: a host-side RAGWATCH_OTEL_ENDPOINT in .env cannot leak in. Set but empty, it turns
+      # export off.
+      RAGWATCH_OTEL_ENDPOINT: ${WORKER_OTEL_ENDPOINT-http://otel-collector:4318}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${RAGWATCH_WORKER_PORT:-8101}:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Experiment tracking for `ragwatch eval run --mlflow-url`; nothing else depends on it.
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.16.1
+    restart: unless-stopped
+    # SQLite is a single-writer store, so one worker serves the REST API and the UI. Artifacts
+    # are uploaded through the server's proxy (--serve-artifacts) into the volume. The default
+    # host check (localhost and private addresses) admits clients of 127.0.0.1.
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --workers=1
+      - --backend-store-uri=sqlite:////mlflow/mlflow.db
+      - --serve-artifacts
+      - --artifacts-destination=/mlflow/artifacts
+    environment:
+      MLFLOW_DISABLE_TELEMETRY: "true"
+    ports:
+      - "127.0.0.1:${RAGWATCH_MLFLOW_PORT:-5500}:5000"
+    volumes:
+      - mlflow:/mlflow
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Observability (docs/design.md §7). Every service publishes on 127.0.0.1 only; the
+  # RAGWATCH_*_PORT variables change the host ports (.env.example). The memory limits leave
+  # headroom over the resident memory measured with the stack in use (collector ~200 MiB,
+  # Tempo ~115 MiB, Loki ~155 MiB).
+
+  # OTLP in (gRPC 4317, HTTP 4318); traces to Tempo, logs to Loki. The image has no shell or
+  # HTTP client, so it gets no healthcheck: Prometheus's `up{job="otel-collector"}` reports it.
+  # Its memory_limiter (256 MiB) refuses data before this container limit is reached.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.162.0
+    restart: unless-stopped
+    mem_limit: 512m
+    volumes:
+      - ./deploy/otel-collector:/etc/otelcol-contrib:ro
+    ports:
+      - "127.0.0.1:${RAGWATCH_OTLP_GRPC_PORT:-4317}:4317"
+      - "127.0.0.1:${RAGWATCH_OTLP_HTTP_PORT:-4318}:4318"
+    depends_on:
+      tempo:
+        condition: service_healthy
+      loki:
+        condition: service_started
+
+  tempo:
+    image: grafana/tempo:3.1.0
+    restart: unless-stopped
+    mem_limit: 512m
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ./deploy/tempo:/etc/tempo:ro
+      - tempo:/var/tempo
+    ports:
+      - "127.0.0.1:${RAGWATCH_TEMPO_PORT:-3200}:3200"
+    healthcheck:
+      test: ["CMD", "/tempo", "-health", "-health.url=http://127.0.0.1:3200/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # The image has no shell or HTTP client, so it gets no healthcheck: Prometheus's
+  # `up{job="loki"}` and GET /ready report it.
+  loki:
+    image: grafana/loki:3.7.8
+    restart: unless-stopped
+    mem_limit: 512m
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./deploy/loki:/etc/loki:ro
+      - loki:/loki
+    ports:
+      - "127.0.0.1:${RAGWATCH_LOKI_PORT:-3100}:3100"
+
+  prometheus:
+    image: prom/prometheus:v3.15.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --enable-feature=exemplar-storage
+      - --web.external-url=http://127.0.0.1:${RAGWATCH_PROMETHEUS_PORT:-9090}
+    volumes:
+      - ./deploy/prometheus:/etc/prometheus:ro
+      - prometheus:/prometheus
+    ports:
+      - "127.0.0.1:${RAGWATCH_PROMETHEUS_PORT:-9090}:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  alertmanager:
+    image: prom/alertmanager:v0.33.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --cluster.listen-address=
+      - --web.external-url=http://127.0.0.1:${RAGWATCH_ALERTMANAGER_PORT:-9093}
+    volumes:
+      - ./deploy/alertmanager:/etc/alertmanager:ro
+      - alertmanager:/alertmanager
+    ports:
+      - "127.0.0.1:${RAGWATCH_ALERTMANAGER_PORT:-9093}:9093"
+    depends_on:
+      mailpit:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9093/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Alert email stays in the local inbox. SMTP is available on the compose network only.
+  mailpit:
+    image: axllent/mailpit:v1.27@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
+    restart: unless-stopped
+    environment:
+      MP_ENABLE_PROMETHEUS: "true"
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "127.0.0.1:${RAGWATCH_MAILPIT_PORT:-8026}:8025"
+    volumes:
+      - mailpit:/data
+
+  # Receives the metrics of batch jobs (index builds, eval runs); persisted across restarts.
+  pushgateway:
+    image: prom/pushgateway:v1.11.4
+    restart: unless-stopped
+    command: ["--persistence.file=/pushgateway/metrics.db"]
+    volumes:
+      - pushgateway:/pushgateway
+    ports:
+      - "127.0.0.1:${RAGWATCH_PUSHGATEWAY_PORT:-9091}:9091"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9091/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Connects as the ragwatch superuser unless POSTGRES_EXPORTER_USER names a pg_monitor role
+  # (README, Observability).
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.20.1
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_URI: postgres:5432/ragwatch?sslmode=disable
+      DATA_SOURCE_USER: ${POSTGRES_EXPORTER_USER:-ragwatch}
+      DATA_SOURCE_PASS: ${POSTGRES_EXPORTER_PASSWORD:-${POSTGRES_PASSWORD:-ragwatch}}
+    ports:
+      - "127.0.0.1:${RAGWATCH_POSTGRES_EXPORTER_PORT:-9187}:9187"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9187/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Datasources and the dashboards provider come from deploy/grafana/provisioning/.
+  # - Anonymous visitors are Editors: Grafana gives Viewers no Explore permission, without which
+  #   every correlation link (exemplar -> trace, trace -> logs, log -> trace) is hidden. The
+  #   port is 127.0.0.1-only, and the provisioned datasources and dashboards stay read-only.
+  #   Grafana 13.2 applies the role but logs it as deprecated; should a later version admit
+  #   anonymous Viewers only, the links need a signed-in Editor.
+  # - The admin password is GRAFANA_ADMIN_PASSWORD from .env, applied only when the grafana
+  #   volume is created; unset or empty, it is Grafana's default admin. Set it before the first
+  #   start, or reset it later with `docker compose exec grafana grafana cli admin
+  #   reset-admin-password <password>`.
+  grafana:
+    image: grafana/grafana:13.2.3
+    restart: unless-stopped
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Editor
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      # Panel images through /render/d-solo/... (docs/demo-m4.md); the renderer calls back here.
+      # Grafana refuses to start with the renderer's default token ("-"), so both share one.
+      GF_RENDERING_SERVER_URL: http://renderer:8081/render
+      GF_RENDERING_CALLBACK_URL: http://grafana:3000/
+      GF_RENDERING_RENDERER_TOKEN: ${GRAFANA_RENDERER_TOKEN:-ragwatch-renderer-local}
+    volumes:
+      - ./deploy/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./deploy/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./deploy/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${RAGWATCH_GRAFANA_PORT:-3000}:3000"
+    # Started, not healthy: the datasources need no running backend to be provisioned.
+    depends_on:
+      prometheus:
+        condition: service_started
+      tempo:
+        condition: service_started
+      loki:
+        condition: service_started
+      # Optional: the renderer runs only under its profile (or when started by name).
+      renderer:
+        condition: service_started
+        required: false
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Headless Chromium that renders Grafana panels to PNG. Opt-in, under the "render" profile:
+  # `docker compose up -d renderer` before rendering (README, Observability). Only Grafana calls
+  # it, over the compose network, so it publishes no port, and requests must carry the shared
+  # token (GRAFANA_RENDERER_TOKEN in .env changes it). The image brings its own healthcheck; each
+  # render starts a browser, hence the memory limit.
+  renderer:
+    image: grafana/grafana-image-renderer:v5.12.5
+    profiles: ["render"]
+    restart: unless-stopped
+    mem_limit: 1g
+    environment:
+      AUTH_TOKEN: ${GRAFANA_RENDERER_TOKEN:-ragwatch-renderer-local}
+      LOG_LEVEL: warn
+
+volumes:
+  pgdata:
+  models:
+  mlflow:
+  tempo:
+  loki:
+  prometheus:
+  alertmanager:
+  mailpit:
+  pushgateway:
+  grafana:

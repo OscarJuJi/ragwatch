@@ -1,0 +1,183 @@
+rule_files:
+  - ../rules/slos.yml
+  - ../rules/alerts.yml
+  - ../rules/quality-gates.yml
+evaluation_interval: 1m
+fuzzy_compare: true
+group_eval_order:
+  - ragwatch-slos
+  - ragwatch-quality-gates
+  - ragwatch-alerts
+tests:
+
+  - name: The production judge gate disables alerts while scores are observable
+    interval: 1m
+    input_series:
+      - series: 'rag_judge_score_count{job="worker",instance="worker:8001",metric="faithfulness",provider="ollama",variant="stable"}'
+        values: "0x40 1+1x19"
+      - series: 'rag_judge_score_sum{job="worker",instance="worker:8001",metric="faithfulness",provider="ollama",variant="stable"}'
+        values: "0x40 0.5+0.5x19"
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: RagFaithfulnessDegraded
+        exp_alerts: []
+    promql_expr_test:
+      - expr: 'rag:faithfulness_alert_enabled'
+        eval_time: 1h
+        exp_samples:
+          - labels: 'rag:faithfulness_alert_enabled{}'
+            value: 0
+      - expr: 'rag:faithfulness_mean:ratio1h'
+        eval_time: 1h
+        exp_samples:
+          - labels: 'rag:faithfulness_mean:ratio1h{}'
+            value: 0.5
+      - expr: 'rag:faithfulness_samples:count1h'
+        eval_time: 1h
+        exp_samples:
+          - labels: 'rag:faithfulness_samples:count1h{}'
+            value: 20
+
+  - name: Citation validity uses only citation checks and includes zero successes
+    interval: 1m
+    input_series:
+      - series: 'rag_answer_checks_total{job="api",instance="api:8000",check="citation_valid",result="false"}'
+        values: "0+1x30"
+      - series: 'rag_answer_checks_total{job="api",instance="api:8000",check="has_citation",result="true"}'
+        values: "0+1000x30"
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: RagCitationValidityLow
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: "Citation validity is below 98% over the past 30 minutes"
+              runbook_url: docs/runbooks/RagCitationValidityLow.md
+
+  - name: Citation validity at 98 percent stays quiet
+    interval: 1m
+    input_series:
+      - series: 'rag_answer_checks_total{job="api",instance="api:8000",check="citation_valid",result="true"}'
+        values: "0x29 98"
+      - series: 'rag_answer_checks_total{job="api",instance="api:8000",check="citation_valid",result="false"}'
+        values: "0x29 2"
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: RagCitationValidityLow
+        exp_alerts: []
+    promql_expr_test:
+      - expr: 'rag:citation_validity:ratio30m'
+        eval_time: 30m
+        exp_samples:
+          - labels: 'rag:citation_validity:ratio30m{}'
+            value: 0.98
+
+  - name: An idle API emits no citation validity ratio
+    interval: 1m
+    input_series:
+      - series: 'rag_answer_checks_total{job="api",instance="api:8000",check="citation_valid",result="true"}'
+        values: "0x30"
+      - series: 'rag_answer_checks_total{job="api",instance="api:8000",check="citation_valid",result="false"}'
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: RagCitationValidityLow
+        exp_alerts: []
+    promql_expr_test:
+      - expr: 'rag:citation_validity:ratio30m'
+        eval_time: 30m
+        exp_samples: []
+
+  - name: Only fresh OOD and language drift above thresholds fire after 15 minutes
+    interval: 1m
+    input_series:
+      - series: 'rag_drift_score{job="worker",instance="worker:8001",method="ood_rate"}'
+        values: "0.4x26"
+      - series: 'rag_drift_threshold{job="worker",instance="worker:8001",method="ood_rate"}'
+        values: "0.3x26"
+      - series: 'rag_drift_score{job="worker",instance="worker:8001",method="lang_es_share"}'
+        values: "0.4x26"
+      - series: 'rag_drift_threshold{job="worker",instance="worker:8001",method="lang_es_share"}'
+        values: "0.3x26"
+      - series: 'rag_drift_score{job="worker",instance="worker:8001",method="js_topic"}'
+        values: "0.4x26"
+      - series: 'rag_drift_threshold{job="worker",instance="worker:8001",method="js_topic"}'
+        values: "0.3x26"
+      - series: 'rag_drift_report_timestamp_seconds{job="worker",instance="worker:8001"}'
+        values: "0 60x4 360x4 660x4 960x10"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: RagQueryDrift
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: RagQueryDrift
+        exp_alerts:
+          - exp_labels:
+              job: worker
+              instance: worker:8001
+              method: lang_es_share
+              severity: ticket
+            exp_annotations:
+              summary: "lang_es_share drift is above its calibrated threshold"
+              runbook_url: docs/runbooks/RagQueryDrift.md
+          - exp_labels:
+              job: worker
+              instance: worker:8001
+              method: ood_rate
+              severity: ticket
+            exp_annotations:
+              summary: "ood_rate drift is above its calibrated threshold"
+              runbook_url: docs/runbooks/RagQueryDrift.md
+      - eval_time: 25m
+        alertname: RagQueryDrift
+        exp_alerts:
+          - exp_labels:
+              job: worker
+              instance: worker:8001
+              method: lang_es_share
+              severity: ticket
+            exp_annotations:
+              summary: "lang_es_share drift is above its calibrated threshold"
+              runbook_url: docs/runbooks/RagQueryDrift.md
+          - exp_labels:
+              job: worker
+              instance: worker:8001
+              method: ood_rate
+              severity: ticket
+            exp_annotations:
+              summary: "ood_rate drift is above its calibrated threshold"
+              runbook_url: docs/runbooks/RagQueryDrift.md
+      - eval_time: 26m
+        alertname: RagQueryDrift
+        exp_alerts: []
+
+  - name: Equal thresholds and missing or zero report timestamps prevent drift alerts
+    interval: 1m
+    input_series:
+      - series: 'rag_drift_score{job="worker",instance="worker:8001",method="ood_rate"}'
+        values: "0.3x26"
+      - series: 'rag_drift_threshold{job="worker",instance="worker:8001",method="ood_rate"}'
+        values: "0.3x26"
+      - series: 'rag_drift_report_timestamp_seconds{job="worker",instance="worker:8001"}'
+        values: "0 60x4 360x4 660x4 960x10"
+      - series: 'rag_drift_score{job="worker",instance="absent:8001",method="ood_rate"}'
+        values: "0.4x26"
+      - series: 'rag_drift_threshold{job="worker",instance="absent:8001",method="ood_rate"}'
+        values: "0.3x26"
+      - series: 'rag_drift_score{job="worker",instance="zero:8001",method="ood_rate"}'
+        values: "0.4x26"
+      - series: 'rag_drift_threshold{job="worker",instance="zero:8001",method="ood_rate"}'
+        values: "0.3x26"
+      - series: 'rag_drift_report_timestamp_seconds{job="worker",instance="zero:8001"}'
+        values: "0x26"
+      - series: 'rag_drift_score{job="worker",instance="future:8001",method="ood_rate"}'
+        values: "0.4x26"
+      - series: 'rag_drift_threshold{job="worker",instance="future:8001",method="ood_rate"}'
+        values: "0.3x26"
+      - series: 'rag_drift_report_timestamp_seconds{job="worker",instance="future:8001"}'
+        values: "86400x26"
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: RagQueryDrift
+        exp_alerts: []

@@ -1,0 +1,9 @@
+# Reference ablation (V0): the MiniLM setting before 2026-10-05, fp32 with max_length 512 and
+# pool 30. Every other value is as in config/retrieval.yaml. Run it with
+# `ragwatch eval run --retriever hybrid-minilm --retrieval-config <this file>`.
+bm25: {k1: 1.2, b: 0.75, top_k: 50}
+dense: {top_k: 50}
+fusion: {rrf_k: 60, pool_size: 30}
+rerank: {model: minilm, variant: fp32, max_length: 512, batch_size: 16, context_k: 6}
+generation: {max_tokens: 700, context_token_budget: 4500}
+timeouts_s: {embed: 2.0, dense: 1.0, rerank: 2.0, ttft: 15.0, total: 90.0}

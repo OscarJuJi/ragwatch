@@ -1,0 +1,55 @@
+# Grafana datasources (docs/design.md §7): metrics -> traces through exemplars, traces -> logs
+# by trace id, logs -> traces through the trace_id field. Grafana expands environment variables
+# in provisioning files, so `$$` stands for a literal `$`.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      # The API's exemplars carry the trace id in the label trace_id.
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: tempo
+
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    access: proxy
+    url: http://tempo:3200
+    editable: false
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: -1m
+        spanEndTimeShift: 1m
+        tags:
+          - key: service.name
+            value: service_name
+        # Grafana's default query finds these logs too. This one is simpler and cheaper: the
+        # service's stream and one filter on trace_id, which Loki keeps as structured metadata.
+        customQuery: true
+        query: '{$${__tags}} | trace_id="$${__trace.traceId}"'
+
+  - name: Loki
+    type: loki
+    uid: loki
+    access: proxy
+    url: http://loki:3100
+    editable: false
+    jsonData:
+      derivedFields:
+        # Reads the trace_id structured metadata field (matcherType label), not the log line; the
+        # regex matches that field name exactly.
+        - name: trace_id
+          matcherType: label
+          matcherRegex: "^trace_id$"
+          datasourceUid: tempo
+          url: "$${__value.raw}"
+          urlDisplayLabel: View trace

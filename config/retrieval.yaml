@@ -1,0 +1,11 @@
+# 2026-10-05: Oscar chose MiniLM int8, max_length 256, pool 20, batch 16 (Task 25, V4).
+# Eval host: rerank p95 0.50 s against 1.98 s for fp32/512/pool 30. Against no reranking,
+# combined article R@5 is equal and MRR@10 0.028 lower (n.s.); curated MRR@10 is 0.14 lower.
+# int8 scores depend on batch composition, so pool_size and batch_size change only together,
+# with a re-measure.
+bm25: {k1: 1.2, b: 0.75, top_k: 50}
+dense: {top_k: 50}
+fusion: {rrf_k: 60, pool_size: 20}
+rerank: {model: minilm, variant: int8, max_length: 256, batch_size: 16, context_k: 6}
+generation: {max_tokens: 700, context_token_budget: 4500}
+timeouts_s: {embed: 2.0, dense: 1.0, rerank: 2.0, ttft: 15.0, total: 90.0}

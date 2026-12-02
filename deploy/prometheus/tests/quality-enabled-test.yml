@@ -1,0 +1,57 @@
+rule_files:
+  - ../rules/slos.yml
+  - ../rules/alerts.yml
+evaluation_interval: 1m
+fuzzy_compare: true
+group_eval_order:
+  - ragwatch-slos
+  - ragwatch-alerts
+tests:
+
+  - name: An enabled judge gate requires at least 20 scores in the past hour
+    interval: 1m
+    input_series:
+      - series: 'rag:faithfulness_alert_enabled{}'
+        values: "1x60"
+      - series: 'rag_judge_score_count{job="worker",instance="worker:8001",metric="faithfulness",provider="ollama",variant="stable"}'
+        values: "0x40 1+1x19"
+      - series: 'rag_judge_score_sum{job="worker",instance="worker:8001",metric="faithfulness",provider="ollama",variant="stable"}'
+        values: "0x40 0.5+0.5x19"
+    alert_rule_test:
+      - eval_time: 59m
+        alertname: RagFaithfulnessDegraded
+        exp_alerts: []
+      - eval_time: 1h
+        alertname: RagFaithfulnessDegraded
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: "Rolling judge faithfulness is below 0.80"
+              runbook_url: docs/runbooks/RagFaithfulnessDegraded.md
+
+  - name: An enabled judge gate stays quiet at the faithfulness threshold
+    interval: 1m
+    input_series:
+      - series: 'rag:faithfulness_alert_enabled{}'
+        values: "1x60"
+      - series: 'rag_judge_score_count{job="worker",instance="worker:8001",metric="faithfulness",provider="ollama",variant="stable"}'
+        values: "0x59 20"
+      - series: 'rag_judge_score_sum{job="worker",instance="worker:8001",metric="faithfulness",provider="ollama",variant="stable"}'
+        values: "0x59 16"
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: RagFaithfulnessDegraded
+        exp_alerts: []
+
+  - name: A missing judge gate fails closed even with enough low scores
+    interval: 1m
+    input_series:
+      - series: 'rag_judge_score_count{job="worker",instance="worker:8001",metric="faithfulness",provider="ollama",variant="stable"}'
+        values: "0x40 1+1x19"
+      - series: 'rag_judge_score_sum{job="worker",instance="worker:8001",metric="faithfulness",provider="ollama",variant="stable"}'
+        values: "0x40 0.5+0.5x19"
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: RagFaithfulnessDegraded
+        exp_alerts: []

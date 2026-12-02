@@ -1,0 +1,123 @@
+rule_files:
+  - ../rules/slos.yml
+  - ../rules/alerts.yml
+  - ../rules/quality-gates.yml
+evaluation_interval: 1m
+fuzzy_compare: true
+group_eval_order:
+  - ragwatch-slos
+  - ragwatch-quality-gates
+  - ragwatch-alerts
+tests:
+
+  - name: Both down targets and failed API probes have a two minute hold
+    interval: 1m
+    input_series:
+      - series: 'up{job="worker",instance="worker:8001"}'
+        values: "1 0x2 1"
+      - series: 'up{job="api",instance="api:8000"}'
+        values: "1x4"
+      - series: 'rag_dependency_up{job="api",instance="api:8000",dependency="postgres"}'
+        values: "1 0x2 1"
+      - series: 'rag_dependency_up{job="api",instance="api:8000",dependency="ollama"}'
+        values: "1x4"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DependencyDown
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DependencyDown
+        exp_alerts:
+          - exp_labels:
+              job: worker
+              instance: worker:8001
+              severity: page
+            exp_annotations:
+              summary: "A scraped service or an API dependency is down"
+              runbook_url: docs/runbooks/DependencyDown.md
+          - exp_labels:
+              job: api
+              instance: api:8000
+              dependency: postgres
+              severity: page
+            exp_annotations:
+              summary: "A scraped service or an API dependency is down"
+              runbook_url: docs/runbooks/DependencyDown.md
+      - eval_time: 4m
+        alertname: DependencyDown
+        exp_alerts: []
+
+  - name: Judge uses worker startup before first success and clears on a success
+    interval: 1m
+    input_series:
+      - series: 'worker_start_timestamp_seconds{job="worker",instance="worker:8001"}'
+        values: "60x6"
+      - series: 'worker_job_last_success_timestamp_seconds{job="judge",instance="worker:8001"}'
+        values: "0x5 360"
+      - series: 'worker_job_last_success_timestamp_seconds{job="judge",instance="no-start:8001"}'
+        values: "0x6"
+      - series: 'worker_start_timestamp_seconds{job="worker",instance="new-worker:8001"}'
+        values: "300x6"
+      - series: 'worker_job_last_success_timestamp_seconds{job="judge",instance="new-worker:8001"}'
+        values: "0x6"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: RagWorkerJobStale
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: RagWorkerJobStale
+        exp_alerts:
+          - exp_labels:
+              job: judge
+              instance: worker:8001
+              severity: ticket
+            exp_annotations:
+              summary: "Worker job judge has not finished successfully within its expected interval"
+              runbook_url: docs/runbooks/RagWorkerJobStale.md
+      - eval_time: 6m
+        alertname: RagWorkerJobStale
+        exp_alerts: []
+
+  - name: A stale drift job uses last success instead of process age
+    interval: 1m
+    input_series:
+      - series: 'worker_start_timestamp_seconds{job="worker",instance="worker:8001"}'
+        values: "60x18"
+      - series: 'worker_job_last_success_timestamp_seconds{job="drift",instance="worker:8001"}'
+        values: "120x18"
+    alert_rule_test:
+      - eval_time: 17m
+        alertname: RagWorkerJobStale
+        exp_alerts: []
+      - eval_time: 18m
+        alertname: RagWorkerJobStale
+        exp_alerts:
+          - exp_labels:
+              job: drift
+              instance: worker:8001
+              severity: ticket
+            exp_annotations:
+              summary: "Worker job drift has not finished successfully within its expected interval"
+              runbook_url: docs/runbooks/RagWorkerJobStale.md
+
+  - name: The daily retention job allows a two hour grace period
+    interval: 1m
+    input_series:
+      - series: 'worker_start_timestamp_seconds{job="worker",instance="worker:8001"}'
+        values: "60x1562"
+      - series: 'worker_job_last_success_timestamp_seconds{job="retention",instance="worker:8001"}'
+        values: "60x1562"
+    alert_rule_test:
+      - eval_time: 26h1m
+        alertname: RagWorkerJobStale
+        exp_alerts: []
+      - eval_time: 26h2m
+        alertname: RagWorkerJobStale
+        exp_alerts:
+          - exp_labels:
+              job: retention
+              instance: worker:8001
+              severity: ticket
+            exp_annotations:
+              summary: "Worker job retention has not finished successfully within its expected interval"
+              runbook_url: docs/runbooks/RagWorkerJobStale.md

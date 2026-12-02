@@ -1,0 +1,344 @@
+{
+  "config": {
+    "count": 1000,
+    "batch_size": 100,
+    "seed": 20261012,
+    "max_visits": 8
+  },
+  "provenance": {
+    "writer_model": "qwen3:8b",
+    "embedding_model": "qwen3-embedding:0.6b"
+  },
+  "batches": [
+    {
+      "batch": 1,
+      "ids": [
+        "pool-0001",
+        "pool-0100"
+      ],
+      "questions": 100,
+      "attempts": {
+        "article": 203,
+        "annex": 54,
+        "recital": 35
+      },
+      "accepted": {
+        "article": 70,
+        "annex": 15,
+        "recital": 15
+      },
+      "rejections": {
+        "copied_fivegram": 114,
+        "unanswerable": 56,
+        "reference": 16,
+        "golden_duplicate": 4,
+        "semantic_duplicate": 1,
+        "format": 1
+      },
+      "shortfall": {},
+      "seconds": 373.9,
+      "paused_seconds": 0.0,
+      "finished_at": "2026-10-27T17:43:45Z"
+    },
+    {
+      "batch": 2,
+      "ids": [
+        "pool-0101",
+        "pool-0200"
+      ],
+      "questions": 100,
+      "attempts": {
+        "article": 171,
+        "annex": 29,
+        "recital": 46
+      },
+      "accepted": {
+        "article": 70,
+        "annex": 15,
+        "recital": 15
+      },
+      "rejections": {
+        "copied_fivegram": 93,
+        "unanswerable": 36,
+        "reference": 10,
+        "semantic_duplicate": 3,
+        "word_jaccard": 2,
+        "golden_duplicate": 2
+      },
+      "shortfall": {},
+      "seconds": 336.8,
+      "paused_seconds": 0.0,
+      "finished_at": "2026-10-27T17:49:24Z"
+    },
+    {
+      "batch": 3,
+      "ids": [
+        "pool-0201",
+        "pool-0300"
+      ],
+      "questions": 100,
+      "attempts": {
+        "article": 167,
+        "annex": 36,
+        "recital": 36
+      },
+      "accepted": {
+        "article": 70,
+        "annex": 15,
+        "recital": 15
+      },
+      "rejections": {
+        "copied_fivegram": 86,
+        "unanswerable": 40,
+        "golden_duplicate": 6,
+        "reference": 4,
+        "word_jaccard": 2,
+        "semantic_duplicate": 1
+      },
+      "shortfall": {},
+      "seconds": 322.1,
+      "paused_seconds": 0.0,
+      "finished_at": "2026-10-27T17:54:48Z"
+    },
+    {
+      "batch": 4,
+      "ids": [
+        "pool-0301",
+        "pool-0400"
+      ],
+      "questions": 100,
+      "attempts": {
+        "article": 191,
+        "annex": 54,
+        "recital": 51
+      },
+      "accepted": {
+        "article": 70,
+        "annex": 15,
+        "recital": 15
+      },
+      "rejections": {
+        "copied_fivegram": 115,
+        "unanswerable": 57,
+        "reference": 11,
+        "golden_duplicate": 9,
+        "semantic_duplicate": 4
+      },
+      "shortfall": {},
+      "seconds": 370.7,
+      "paused_seconds": 0.0,
+      "finished_at": "2026-10-27T18:01:01Z"
+    },
+    {
+      "batch": 5,
+      "ids": [
+        "pool-0401",
+        "pool-0500"
+      ],
+      "questions": 100,
+      "attempts": {
+        "article": 166,
+        "annex": 43,
+        "recital": 43
+      },
+      "accepted": {
+        "article": 70,
+        "annex": 15,
+        "recital": 15
+      },
+      "rejections": {
+        "copied_fivegram": 91,
+        "unanswerable": 36,
+        "reference": 12,
+        "semantic_duplicate": 7,
+        "golden_duplicate": 4,
+        "word_jaccard": 1,
+        "format": 1
+      },
+      "shortfall": {},
+      "seconds": 333.3,
+      "paused_seconds": 0.0,
+      "finished_at": "2026-10-27T18:06:37Z"
+    },
+    {
+      "batch": 6,
+      "ids": [
+        "pool-0501",
+        "pool-0600"
+      ],
+      "questions": 100,
+      "attempts": {
+        "article": 205,
+        "annex": 63,
+        "recital": 44
+      },
+      "accepted": {
+        "article": 70,
+        "annex": 15,
+        "recital": 15
+      },
+      "rejections": {
+        "copied_fivegram": 107,
+        "unanswerable": 70,
+        "semantic_duplicate": 21,
+        "reference": 11,
+        "golden_duplicate": 2,
+        "word_jaccard": 1
+      },
+      "shortfall": {},
+      "seconds": 390.5,
+      "paused_seconds": 0.0,
+      "finished_at": "2026-10-27T18:13:10Z"
+    },
+    {
+      "batch": 7,
+      "ids": [
+        "pool-0601",
+        "pool-0700"
+      ],
+      "questions": 100,
+      "attempts": {
+        "article": 193,
+        "annex": 99,
+        "recital": 36
+      },
+      "accepted": {
+        "article": 70,
+        "annex": 15,
+        "recital": 15
+      },
+      "rejections": {
+        "copied_fivegram": 114,
+        "unanswerable": 69,
+        "reference": 19,
+        "semantic_duplicate": 19,
+        "golden_duplicate": 5,
+        "word_jaccard": 2
+      },
+      "shortfall": {},
+      "seconds": 417.4,
+      "paused_seconds": 0.0,
+      "finished_at": "2026-10-27T18:20:09Z"
+    },
+    {
+      "batch": 8,
+      "ids": [
+        "pool-0701",
+        "pool-0800"
+      ],
+      "questions": 100,
+      "attempts": {
+        "article": 193,
+        "annex": 66,
+        "recital": 50
+      },
+      "accepted": {
+        "article": 70,
+        "annex": 15,
+        "recital": 15
+      },
+      "rejections": {
+        "copied_fivegram": 110,
+        "unanswerable": 69,
+        "semantic_duplicate": 16,
+        "reference": 7,
+        "golden_duplicate": 5,
+        "word_jaccard": 2
+      },
+      "shortfall": {},
+      "seconds": 398.5,
+      "paused_seconds": 0.0,
+      "finished_at": "2026-10-27T18:26:50Z"
+    },
+    {
+      "batch": 9,
+      "ids": [
+        "pool-0801",
+        "pool-0900"
+      ],
+      "questions": 100,
+      "attempts": {
+        "article": 208,
+        "annex": 108,
+        "recital": 41
+      },
+      "accepted": {
+        "article": 75,
+        "annex": 10,
+        "recital": 15
+      },
+      "rejections": {
+        "copied_fivegram": 134,
+        "unanswerable": 86,
+        "semantic_duplicate": 19,
+        "reference": 13,
+        "golden_duplicate": 4,
+        "format": 1
+      },
+      "shortfall": {
+        "annex": 5
+      },
+      "seconds": 443.7,
+      "paused_seconds": 0.0,
+      "finished_at": "2026-10-27T18:34:16Z"
+    },
+    {
+      "batch": 10,
+      "ids": [
+        "pool-0901",
+        "pool-1000"
+      ],
+      "questions": 100,
+      "attempts": {
+        "article": 320,
+        "annex": 0,
+        "recital": 37
+      },
+      "accepted": {
+        "article": 85,
+        "annex": 0,
+        "recital": 15
+      },
+      "rejections": {
+        "copied_fivegram": 130,
+        "unanswerable": 93,
+        "semantic_duplicate": 17,
+        "reference": 14,
+        "golden_duplicate": 3
+      },
+      "shortfall": {
+        "annex": 15
+      },
+      "seconds": 419.8,
+      "paused_seconds": 0.0,
+      "finished_at": "2026-10-27T18:41:18Z"
+    }
+  ],
+  "totals": {
+    "questions": 1000,
+    "attempts": {
+      "article": 2017,
+      "annex": 552,
+      "recital": 419
+    },
+    "accepted": {
+      "article": 720,
+      "annex": 130,
+      "recital": 150
+    },
+    "rejections": {
+      "copied_fivegram": 1094,
+      "unanswerable": 612,
+      "reference": 117,
+      "semantic_duplicate": 108,
+      "golden_duplicate": 44,
+      "word_jaccard": 10,
+      "format": 3
+    },
+    "shortfall": {
+      "annex": 20
+    },
+    "seconds": 3806.7,
+    "paused_seconds": 0.0
+  }
+}

@@ -1,0 +1,52 @@
+# Loki single binary (docs/design.md §7.3): filesystem storage, native OTLP ingestion at
+# /otlp/v1/logs.
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  log_level: info
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+
+schema_config:
+  configs:
+    - from: 2020-10-24
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  # The compactor deletes older logs. Tempo keeps traces as long (deploy/tempo/tempo.yaml), so
+  # every stored trace can still open its logs.
+  retention_period: 336h
+  # OTLP mapping, following Loki's OTLP guidance: only these resource attributes become index
+  # labels (service_name, release, variant). Every other resource, scope and log attribute, and
+  # each record's trace_id and span_id, is stored as structured metadata: request, trace and
+  # instance ids never become labels, yet stay filterable, e.g. {service_name="x"} | trace_id="...".
+  otlp_config:
+    resource_attributes:
+      ignore_defaults: true
+      attributes_config:
+        - action: index_label
+          attributes: [service.name, release, variant]
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+
+analytics:
+  reporting_enabled: false

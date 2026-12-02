@@ -1,0 +1,64 @@
+# OpenTelemetry Collector (docs/design.md §7.2-§7.3): OTLP in; traces to Tempo, logs to Loki.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # First in every pipeline: above 192 MiB of heap (limit minus spike) the receivers refuse
+  # data, and above 256 MiB the collector forces a GC; the container limit is 512 MiB.
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+    spike_limit_mib: 64
+  batch: {}
+
+exporters:
+  otlp_grpc/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  # Loki's native OTLP endpoint; the exporter appends /v1/logs.
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+
+  # Vendor path (docs/design.md §7), documented but neither enabled nor verified. To send
+  # traces and logs to Datadog without touching the application:
+  #   1. set DD_API_KEY and DD_SITE (e.g. datadoghq.eu) in .env and pass both to this service;
+  #   2. uncomment this exporter and the connector below, which computes the APM trace metrics;
+  #   3. add `datadog/connector` and `datadog` to the traces pipeline's exporters, `datadog` to
+  #      the logs pipeline's, and uncomment the metrics/datadog pipeline.
+  # datadog:
+  #   api:
+  #     key: ${env:DD_API_KEY}
+  #     site: ${env:DD_SITE}
+
+# connectors:
+#   datadog/connector:
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_grpc/tempo]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/loki]
+    # metrics/datadog:
+    #   receivers: [datadog/connector]
+    #   processors: [memory_limiter, batch]
+    #   exporters: [datadog]
+  telemetry:
+    metrics:
+      # The collector's own metrics, scraped by Prometheus (job otel-collector).
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888

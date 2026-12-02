@@ -1,0 +1,64 @@
+groups:
+  - name: ragwatch-slos
+    rules:
+      # Count completed POST /v1/ask calls; 4xx responses remain available.
+      # A missing 5xx series means zero errors, but a window without requests has no SLI.
+      - record: rag:ask_availability:ratio28d
+        expr: |
+          1 - (
+            (sum(increase(http_requests_total{route="/v1/ask",method="POST",status=~"5.."}[28d])) or vector(0))
+            / (sum(increase(http_requests_total{route="/v1/ask",method="POST"}[28d])) > 0)
+          )
+      - record: rag:ask_error_budget_remaining:ratio28d
+        expr: 1 - (1 - rag:ask_availability:ratio28d) / 0.005
+
+      # The 99.5% availability target allows a 0.5% error rate.
+      - record: rag:ask_error_budget_burn:rate5m
+        expr: |
+          (sum(rate(http_requests_total{route="/v1/ask",method="POST",status=~"5.."}[5m])) or vector(0))
+          / (sum(rate(http_requests_total{route="/v1/ask",method="POST"}[5m])) > 0) / 0.005
+      - record: rag:ask_error_budget_burn:rate30m
+        expr: |
+          (sum(rate(http_requests_total{route="/v1/ask",method="POST",status=~"5.."}[30m])) or vector(0))
+          / (sum(rate(http_requests_total{route="/v1/ask",method="POST"}[30m])) > 0) / 0.005
+      - record: rag:ask_error_budget_burn:rate1h
+        expr: |
+          (sum(rate(http_requests_total{route="/v1/ask",method="POST",status=~"5.."}[1h])) or vector(0))
+          / (sum(rate(http_requests_total{route="/v1/ask",method="POST"}[1h])) > 0) / 0.005
+      - record: rag:ask_error_budget_burn:rate6h
+        expr: |
+          (sum(rate(http_requests_total{route="/v1/ask",method="POST",status=~"5.."}[6h])) or vector(0))
+          / (sum(rate(http_requests_total{route="/v1/ask",method="POST"}[6h])) > 0) / 0.005
+
+      - record: rag:ask_latency_p95_seconds:rate5m
+        expr: |
+          histogram_quantile(
+            0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route="/v1/ask",method="POST"}[5m]))
+          )
+      - record: rag:ask_ttft_p95_seconds:rate5m
+        expr: |
+          histogram_quantile(
+            0.95, sum by (le) (rate(rag_request_time_to_first_token_seconds_bucket[5m]))
+          )
+
+      - record: rag:faithfulness_samples:count1h
+        expr: sum(increase(rag_judge_score_count{metric="faithfulness"}[1h]))
+      - record: rag:faithfulness_mean:ratio1h
+        expr: |
+          sum(increase(rag_judge_score_sum{metric="faithfulness"}[1h]))
+          / (rag:faithfulness_samples:count1h > 0)
+      - record: rag:citation_validity:ratio30m
+        expr: |
+          (sum(increase(rag_answer_checks_total{check="citation_valid",result="true"}[30m])) or vector(0))
+          / (sum(increase(rag_answer_checks_total{check="citation_valid"}[30m])) > 0)
+
+      - record: rag:worker_job_age_seconds
+        expr: |
+          time() - (
+            (worker_job_last_success_timestamp_seconds > 0)
+            or
+            (
+              (worker_job_last_success_timestamp_seconds == 0)
+              + on (instance) group_left () (worker_start_timestamp_seconds > 0)
+            )
+          )

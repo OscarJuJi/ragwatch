@@ -1,0 +1,219 @@
+rule_files:
+  - ../rules/slos.yml
+  - ../rules/alerts.yml
+  - ../rules/quality-gates.yml
+evaluation_interval: 1m
+fuzzy_compare: true
+group_eval_order:
+  - ragwatch-slos
+  - ragwatch-quality-gates
+  - ragwatch-alerts
+tests:
+
+  - name: Provider TTFT is isolated by provider and needs a ten minute hold
+    interval: 1m
+    input_series:
+      - series: 'llm_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="ollama",model="model-a",le="3"}'
+        values: "0x11"
+      - series: 'llm_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="ollama",model="model-a",le="5"}'
+        values: "0+100x11"
+      - series: 'llm_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="ollama",model="model-a",le="+Inf"}'
+        values: "0+100x11"
+      - series: 'llm_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="nim",model="model-a",le="3"}'
+        values: "0+100x11"
+      - series: 'llm_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="nim",model="model-a",le="5"}'
+        values: "0+100x11"
+      - series: 'llm_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="nim",model="model-a",le="+Inf"}'
+        values: "0+100x11"
+      - series: 'llm_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="fake",model="model-a",le="3"}'
+        values: "0x11"
+      - series: 'llm_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="fake",model="model-a",le="5"}'
+        values: "0x11"
+      - series: 'llm_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="fake",model="model-a",le="+Inf"}'
+        values: "0x11"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: LlmTtftHigh
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: LlmTtftHigh
+        exp_alerts:
+          - exp_labels:
+              provider: ollama
+              severity: ticket
+            exp_annotations:
+              summary: "ollama p95 time to first token is above 3 seconds"
+              runbook_url: docs/runbooks/LlmTtftHigh.md
+
+  - name: Provider errors exclude calls skipped locally and need a five minute hold
+    interval: 1m
+    input_series:
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="nim",model="model-a",status="ok"}'
+        values: "0+88x6"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="nim",model="model-a",status="error"}'
+        values: "0+12x6"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="nim",model="model-a",status="skipped"}'
+        values: "0+1000x6"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="ollama",model="model-a",status="ok"}'
+        values: "0+90x6"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="ollama",model="model-a",status="error"}'
+        values: "0+10x6"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="fake",model="model-a",status="ok"}'
+        values: "0x6"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="fake",model="model-a",status="error"}'
+        values: "0x6"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="fake",model="model-a",status="skipped"}'
+        values: "0+1000x6"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: LlmProviderErrors
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: LlmProviderErrors
+        exp_alerts:
+          - exp_labels:
+              provider: nim
+              severity: page
+            exp_annotations:
+              summary: "nim generation error ratio is above 10%"
+              runbook_url: docs/runbooks/LlmProviderErrors.md
+
+  - name: An upstream 429 ratio above five percent holds for ten minutes
+    interval: 1m
+    input_series:
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="nim",model="model-a",status="ok"}'
+        values: "0+90x11"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="nim",model="model-a",status="error"}'
+        values: "0+10x11"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="nim",model="model-a",status="skipped"}'
+        values: "0+200x11"
+      - series: 'llm_errors_total{job="api",instance="api:8000",provider="nim",model="model-a",error_type="rate_limit"}'
+        values: "0+6x11"
+      - series: 'llm_errors_total{job="api",instance="api:8000",provider="nim",model="model-a",error_type="timeout"}'
+        values: "0+4x11"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="ollama",model="model-a",status="ok"}'
+        values: "0+95x11"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="ollama",model="model-a",status="error"}'
+        values: "0+5x11"
+      - series: 'llm_errors_total{job="api",instance="api:8000",provider="ollama",model="model-a",error_type="rate_limit"}'
+        values: "0+5x11"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="fake",model="model-a",status="ok"}'
+        values: "0x11"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="fake",model="model-a",status="error"}'
+        values: "0x11"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="fake",model="model-a",status="skipped"}'
+        values: "0+100x11"
+      - series: 'llm_errors_total{job="api",instance="api:8000",provider="fake",model="model-a",error_type="rate_limit"}'
+        values: "0x11"
+      - series: 'llm_skipped_total{job="api",instance="api:8000",provider="fake",reason="rate_limit"}'
+        values: "0+100x11"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: LlmRateLimited
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: LlmRateLimited
+        exp_alerts:
+          - exp_labels:
+              provider: nim
+              severity: ticket
+            exp_annotations:
+              summary: "nim upstream rate-limit ratio is above 5%"
+              runbook_url: docs/runbooks/LlmRateLimited.md
+
+  - name: Open fires after two minutes while half-open stays quiet
+    interval: 1m
+    input_series:
+      - series: 'llm_circuit_state{job="api",instance="api:8000",provider="nim"}'
+        values: "0 2x3"
+      - series: 'llm_circuit_state{job="api",instance="api:8000",provider="ollama"}'
+        values: "1x4"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: LlmCircuitOpen
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: LlmCircuitOpen
+        exp_alerts:
+          - exp_labels:
+              job: api
+              instance: api:8000
+              provider: nim
+              severity: page
+            exp_annotations:
+              summary: "nim circuit breaker is open"
+              runbook_url: docs/runbooks/LlmCircuitOpen.md
+
+  - name: Request and cost projections use the time left today and per-instance quota
+    interval: 1m
+    input_series:
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="nim",model="model-a",status="ok"}'
+        values: "0+60x1320"
+      - series: 'llm_requests_total{job="api",instance="api-replica:8000",provider="nim",model="model-a",status="ok"}'
+        values: "0+120x1320"
+      - series: 'llm_requests_total{job="api",instance="api:8000",provider="fake",model="model-a",status="ok"}'
+        values: "0+600x1320"
+      - series: 'llm_quota_remaining{job="api",instance="api:8000",provider="nim"}'
+        values: "7199x1320"
+      - series: 'llm_quota_remaining{job="api",instance="api-replica:8000",provider="nim"}'
+        values: "14401x1320"
+      - series: 'llm_quota_remaining{job="api",instance="api:8000",provider="exhausted"}'
+        values: "0x1320"
+      - series: 'llm_quota_remaining_cost_usd{job="api",instance="api:8000",provider="paid"}'
+        values: "88x1320"
+      - series: 'llm_cost_usd_total{job="api",instance="api:8000",provider="paid",model="model-a"}'
+        values: "0+0.75x1320"
+      - series: 'llm_quota_remaining_cost_usd{job="api",instance="api:8000",provider="idle"}'
+        values: "1x1320"
+      - series: 'llm_cost_usd_total{job="api",instance="api:8000",provider="idle",model="model-a"}'
+        values: "0x1320"
+    alert_rule_test:
+      - eval_time: 22h
+        alertname: LlmQuotaBurn
+        exp_alerts:
+          - exp_labels:
+              instance: api:8000
+              provider: exhausted
+              severity: ticket
+            exp_annotations:
+              summary: "exhausted daily quota is exhausted or projected to run out before UTC midnight"
+              runbook_url: docs/runbooks/LlmQuotaBurn.md
+          - exp_labels:
+              instance: api:8000
+              provider: nim
+              severity: ticket
+            exp_annotations:
+              summary: "nim daily quota is exhausted or projected to run out before UTC midnight"
+              runbook_url: docs/runbooks/LlmQuotaBurn.md
+          - exp_labels:
+              instance: api:8000
+              provider: paid
+              severity: ticket
+            exp_annotations:
+              summary: "paid daily quota is exhausted or projected to run out before UTC midnight"
+              runbook_url: docs/runbooks/LlmQuotaBurn.md
+
+  - name: Truncation fires for a first increment and clears when outside the window
+    interval: 1m
+    input_series:
+      - series: 'llm_prompt_truncated_total{job="api",instance="api:8000",provider="ollama",model="model-a"}'
+        values: "0 1x17"
+      - series: 'llm_prompt_truncated_total{job="api",instance="api:8000",provider="nim",model="model-b"}'
+        values: "0x18"
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: LlmPromptTruncation
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: LlmPromptTruncation
+        exp_alerts:
+          - exp_labels:
+              provider: ollama
+              model: model-a
+              severity: ticket
+            exp_annotations:
+              summary: "ollama truncated a prompt for model-a in the past 15 minutes"
+              runbook_url: docs/runbooks/LlmPromptTruncation.md
+      - eval_time: 16m
+        alertname: LlmPromptTruncation
+        exp_alerts: []

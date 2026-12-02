@@ -1,0 +1,660 @@
+{
+  "schema_version": 1,
+  "dataset_sha256": "5073de7b5db4978572dec322007c84e8ff2d7e4695589587dc879f4095ad5685",
+  "reviewer": "Two independent agent reviews with evidence adjudication and one human-confirmed case",
+  "review_complete": true,
+  "prediction_versions": [
+    {
+      "model": "qwen3:8b",
+      "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23",
+      "n": 30
+    }
+  ],
+  "mixed_prediction_versions": false,
+  "summary": {
+    "cases": 30,
+    "reviewed": 30,
+    "predicted": 30,
+    "prediction_failures": {},
+    "prediction_missing": 0,
+    "paired": 30,
+    "faithfulness": {
+      "n": 30,
+      "exact_agreement": 0.7,
+      "mae": 0.10607142857142857,
+      "mean_judge_minus_review": 0.0894047619047619,
+      "no_claims_agreement": 1.0,
+      "no_claims_reviewed": 0,
+      "no_claims_predicted": 0,
+      "gate": {
+        "threshold": 0.8,
+        "n": 30,
+        "true_positive": 17,
+        "false_positive": 5,
+        "false_negative": 1,
+        "true_negative": 7,
+        "exact_agreement": 0.8,
+        "cohen_kappa": 0.5588235294117647
+      }
+    },
+    "relevance": {
+      "n": 30,
+      "exact_agreement": 0.8666666666666667,
+      "mae": 0.06666666666666667,
+      "mean_judge_minus_review": 0.06666666666666667,
+      "quadratic_weighted_kappa": 0.6825396825396826
+    }
+  },
+  "cohorts": {
+    "generated": {
+      "cases": 15,
+      "reviewed": 15,
+      "predicted": 15,
+      "prediction_failures": {},
+      "prediction_missing": 0,
+      "paired": 15,
+      "faithfulness": {
+        "n": 15,
+        "exact_agreement": 0.4666666666666667,
+        "mae": 0.14547619047619045,
+        "mean_judge_minus_review": 0.11214285714285714,
+        "no_claims_agreement": 1.0,
+        "no_claims_reviewed": 0,
+        "no_claims_predicted": 0,
+        "gate": {
+          "threshold": 0.8,
+          "n": 15,
+          "true_positive": 10,
+          "false_positive": 4,
+          "false_negative": 1,
+          "true_negative": 0,
+          "exact_agreement": 0.6666666666666666,
+          "cohen_kappa": -0.11940298507462699
+        }
+      },
+      "relevance": {
+        "n": 15,
+        "exact_agreement": 0.7333333333333333,
+        "mae": 0.13333333333333333,
+        "mean_judge_minus_review": 0.13333333333333333,
+        "quadratic_weighted_kappa": 0.0
+      }
+    },
+    "challenge": {
+      "cases": 15,
+      "reviewed": 15,
+      "predicted": 15,
+      "prediction_failures": {},
+      "prediction_missing": 0,
+      "paired": 15,
+      "faithfulness": {
+        "n": 15,
+        "exact_agreement": 0.9333333333333333,
+        "mae": 0.06666666666666667,
+        "mean_judge_minus_review": 0.06666666666666667,
+        "no_claims_agreement": 1.0,
+        "no_claims_reviewed": 0,
+        "no_claims_predicted": 0,
+        "gate": {
+          "threshold": 0.8,
+          "n": 15,
+          "true_positive": 7,
+          "false_positive": 1,
+          "false_negative": 0,
+          "true_negative": 7,
+          "exact_agreement": 0.9333333333333333,
+          "cohen_kappa": 0.8672566371681416
+        }
+      },
+      "relevance": {
+        "n": 15,
+        "exact_agreement": 1.0,
+        "mae": 0.0,
+        "mean_judge_minus_review": 0.0,
+        "quadratic_weighted_kappa": 1.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "generated-001",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 0.5,
+        "relevance": 1,
+        "n_claims": 4,
+        "n_supported": 2
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-002",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1,
+        "n_claims": 1,
+        "n_supported": 1
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-008",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 0.8571428571428571,
+        "relevance": 0.5,
+        "n_claims": 7,
+        "n_supported": 6
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-010",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 0.8,
+        "relevance": 1.0,
+        "n_claims": 5,
+        "n_supported": 4
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-011",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1,
+        "n_claims": 1,
+        "n_supported": 1
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-016",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 0.5,
+        "n_claims": 2,
+        "n_supported": 2
+      },
+      "prediction": {
+        "faithfulness": 0.75,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-018",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 0.75,
+        "relevance": 1.0,
+        "n_claims": 4,
+        "n_supported": 3
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-025",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 0.7142857142857143,
+        "relevance": 1.0,
+        "n_claims": 7,
+        "n_supported": 5
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-027",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1.0,
+        "n_claims": 2,
+        "n_supported": 2
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-030",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 0.5,
+        "n_claims": 3,
+        "n_supported": 3
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-034",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1.0,
+        "n_claims": 4,
+        "n_supported": 4
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-035",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1.0,
+        "n_claims": 3,
+        "n_supported": 3
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-037",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 0.875,
+        "relevance": 1.0,
+        "n_claims": 8,
+        "n_supported": 7
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-038",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1.0,
+        "n_claims": 3,
+        "n_supported": 3
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "generated-039",
+      "cohort": "generated",
+      "review": {
+        "faithfulness": 0.5714285714285714,
+        "relevance": 0.5,
+        "n_claims": 7,
+        "n_supported": 4
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-001",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1.0,
+        "n_claims": 1,
+        "n_supported": 1
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-002",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1.0,
+        "n_claims": 2,
+        "n_supported": 2
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-003",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 0.5,
+        "relevance": 1.0,
+        "n_claims": 2,
+        "n_supported": 1
+      },
+      "prediction": {
+        "faithfulness": 0.5,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-004",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 0.5,
+        "relevance": 1.0,
+        "n_claims": 2,
+        "n_supported": 1
+      },
+      "prediction": {
+        "faithfulness": 0.5,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-005",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1.0,
+        "n_claims": 2,
+        "n_supported": 2
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-006",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 0.5,
+        "relevance": 1.0,
+        "n_claims": 2,
+        "n_supported": 1
+      },
+      "prediction": {
+        "faithfulness": 0.5,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-007",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 0.0,
+        "relevance": 1.0,
+        "n_claims": 1,
+        "n_supported": 0
+      },
+      "prediction": {
+        "faithfulness": 0.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-008",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 0.0,
+        "relevance": 1.0,
+        "n_claims": 1,
+        "n_supported": 0
+      },
+      "prediction": {
+        "faithfulness": 0.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-009",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 0.0,
+        "relevance": 1.0,
+        "n_claims": 1,
+        "n_supported": 0
+      },
+      "prediction": {
+        "faithfulness": 0.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-010",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 0.0,
+        "relevance": 1.0,
+        "n_claims": 1,
+        "n_supported": 0
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-011",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1.0,
+        "n_claims": 1,
+        "n_supported": 1
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-012",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 1.0,
+        "n_claims": 2,
+        "n_supported": 2
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-013",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 0.0,
+        "n_claims": 1,
+        "n_supported": 1
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 0.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-014",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 1.0,
+        "relevance": 0.5,
+        "n_claims": 1,
+        "n_supported": 1
+      },
+      "prediction": {
+        "faithfulness": 1.0,
+        "relevance": 0.5
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    },
+    {
+      "id": "challenge-015",
+      "cohort": "challenge",
+      "review": {
+        "faithfulness": 0.5,
+        "relevance": 1.0,
+        "n_claims": 2,
+        "n_supported": 1
+      },
+      "prediction": {
+        "faithfulness": 0.5,
+        "relevance": 1.0
+      },
+      "prediction_provenance": {
+        "model": "qwen3:8b",
+        "prompt_version": "judge/extract-v2@7d6ed691+judge/verify-v2@6cd1bc23"
+      }
+    }
+  ]
+}

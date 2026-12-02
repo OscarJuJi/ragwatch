@@ -1,0 +1,566 @@
+{
+  "schema_version": 1,
+  "dataset_sha256": "5073de7b5db4978572dec322007c84e8ff2d7e4695589587dc879f4095ad5685",
+  "reviewer": "Two independent agent reviews with evidence adjudication and one human-confirmed case",
+  "label_sources": {
+    "agent_adjudicated": 7,
+    "agent_consensus": 22,
+    "human_confirmed": 1
+  },
+  "interreviewer": {
+    "cases": 30,
+    "matching_faithfulness_gates_at_0_8": 30,
+    "matching_relevance": 26
+  },
+  "labels": [
+    {
+      "id": "generated-001",
+      "claims": [
+        {
+          "text": "An employer may not use AI to infer workers? emotions at work unless the system is strictly for medical or safety reasons.",
+          "supported": true
+        },
+        {
+          "text": "The AI Act defines an emotion recognition system as an AI system that identifies or infers emotions or intentions of natural persons on the basis of their biometric data.",
+          "supported": true
+        },
+        {
+          "text": "Use of emotion recognition systems in the workplace is classified as high-risk.",
+          "supported": false
+        },
+        {
+          "text": "Use of emotion recognition systems in the workplace carries an obligation to inform workers and their representatives.",
+          "supported": false
+        }
+      ],
+      "relevance": 1,
+      "label_source": "human_confirmed"
+    },
+    {
+      "id": "generated-002",
+      "claims": [
+        {
+          "text": "An AI system intended as a safety component of a product covered by Annex I legislation is high-risk when the product must undergo third-party conformity assessment under that legislation.",
+          "supported": true
+        }
+      ],
+      "relevance": 1,
+      "label_source": "agent_adjudicated",
+      "adjudication": "The opening recital paraphrase duplicates the cumulative classification rule."
+    },
+    {
+      "id": "generated-008",
+      "claims": [
+        {
+          "text": "Human overseers must be able to understand a high-risk system’s relevant capacities and limitations and monitor it to detect and address anomalies, dysfunctions and unexpected performance.",
+          "supported": true
+        },
+        {
+          "text": "Human overseers must remain alert to automatic reliance or overreliance on the output, especially when the system informs or recommends decisions.",
+          "supported": true
+        },
+        {
+          "text": "Human overseers must be able to interpret the system’s output correctly, taking available interpretation tools and methods into account.",
+          "supported": true
+        },
+        {
+          "text": "Human overseers should be able to decide not to use the system or override its output in a particular situation.",
+          "supported": true
+        },
+        {
+          "text": "Human overseers must be able to intervene in system operation or use a stop button or similar procedure to bring it to a safe halt.",
+          "supported": true
+        },
+        {
+          "text": "For certain biometric identification systems, action or decisions based on the identification require separate verification and confirmation by at least two natural persons.",
+          "supported": true
+        },
+        {
+          "text": "The biometric verification rule places a duty on human overseers to ensure no action or decision is taken before the separate confirmations.",
+          "supported": false
+        }
+      ],
+      "relevance": 0.5,
+      "label_source": "agent_adjudicated",
+      "adjudication": "Article 14(4) limits the obligations to appropriate and proportionate capabilities. Recital 73 concerns decisions by deployers, which the answer assigns to overseers."
+    },
+    {
+      "id": "generated-010",
+      "claims": [
+        {
+          "text": "Deployers must take appropriate technical and organisational measures to use high-risk AI according to the instructions for use.",
+          "supported": true
+        },
+        {
+          "text": "The instructions must contain concise, complete, correct, clear, relevant, accessible and comprehensible information for deployers.",
+          "supported": true
+        },
+        {
+          "text": "The instructions for each high-risk AI system must describe the mechanisms for collecting, storing and interpreting its logs.",
+          "supported": false
+        },
+        {
+          "text": "Deployers must monitor the system's operation on the basis of the instructions for use.",
+          "supported": true
+        },
+        {
+          "text": "Deployers must ensure that staff assigned to implement the instructions and perform human oversight have the needed competence, AI literacy, training and authority.",
+          "supported": true
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "generated-011",
+      "claims": [
+        {
+          "text": "Before using high-risk AI in the workplace, an employer-deployer must inform the affected workers and workers’ representatives that they will be subject to the system.",
+          "supported": true
+        }
+      ],
+      "relevance": 1,
+      "label_source": "agent_adjudicated",
+      "adjudication": "The article and recital recap the same obligation for this workplace scenario."
+    },
+    {
+      "id": "generated-016",
+      "claims": [
+        {
+          "text": "People who interact directly with an AI chatbot generally must be told that they are interacting with AI.",
+          "supported": true
+        },
+        {
+          "text": "Disclosure is unnecessary if the interaction with AI is obvious to a reasonably well-informed, observant and circumspect person in the circumstances and context of use.",
+          "supported": true
+        }
+      ],
+      "relevance": 0.5,
+      "label_source": "agent_adjudicated",
+      "adjudication": "The direct chatbot notice rule is supported, with partial relevance for omitting the scoped law-enforcement exception."
+    },
+    {
+      "id": "generated-018",
+      "claims": [
+        {
+          "text": "A deployer that publishes a deepfake video must disclose its artificial generation or manipulation.",
+          "supported": true
+        },
+        {
+          "text": "The disclosure obligation does not apply where use is authorised by law to detect, prevent, investigate or prosecute criminal offences.",
+          "supported": true
+        },
+        {
+          "text": "For an evidently artistic, creative, satirical, fictional or analogous work, the required disclosure may be made in a way that preserves the work's display or enjoyment.",
+          "supported": true
+        },
+        {
+          "text": "The deepfake transparency obligation generally is limited to acknowledging the content's existence in a way that preserves the work's display, enjoyment, normal use, utility and quality.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "generated-025",
+      "claims": [
+        {
+          "text": "Controllers must be able to demonstrate compliance with the GDPR processing principles.",
+          "supported": true
+        },
+        {
+          "text": "Processors must independently demonstrate GDPR compliance, including compliance with the processing principles.",
+          "supported": false
+        },
+        {
+          "text": "Controllers are responsible for processing carried out by themselves or on their behalf.",
+          "supported": true
+        },
+        {
+          "text": "Controllers should implement appropriate and effective measures to demonstrate GDPR compliance.",
+          "supported": true
+        },
+        {
+          "text": "Processors must comply with the GDPR obligations that apply to them.",
+          "supported": true
+        },
+        {
+          "text": "Controllers should ensure processors offer sufficient guarantees to implement compliant technical and organisational measures.",
+          "supported": true
+        },
+        {
+          "text": "Controllers and processors may both use approved certification to demonstrate their compliance with GDPR requirements generally.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_adjudicated",
+      "adjudication": "Article 25(3) covers the specific design obligations. Recital 81 gives processor certification a role in demonstrating the controller's compliance."
+    },
+    {
+      "id": "generated-027",
+      "claims": [
+        {
+          "text": "A data subject can withdraw consent to processing at any time.",
+          "supported": true
+        },
+        {
+          "text": "Withdrawal does not affect the lawfulness of earlier processing that was based on that consent.",
+          "supported": true
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "generated-030",
+      "claims": [
+        {
+          "text": "The controller must provide information on action taken on a rights request without undue delay and within one month of receipt at the latest.",
+          "supported": true
+        },
+        {
+          "text": "If the controller takes no action, it must tell the data subject why without delay and within one month of receipt at the latest.",
+          "supported": true
+        },
+        {
+          "text": "The controller may extend the period by up to two further months where necessary in light of the complexity and number of requests.",
+          "supported": true
+        }
+      ],
+      "relevance": 0.5,
+      "label_source": "agent_adjudicated",
+      "adjudication": "The original one-month deadline for extension notice and reasons is material to the timeline."
+    },
+    {
+      "id": "generated-034",
+      "claims": [
+        {
+          "text": "A data subject has the right to avoid a decision based solely on automated processing, including profiling, that has legal or similarly significant effects.",
+          "supported": true
+        },
+        {
+          "text": "Human intervention is among the safeguards for such decision-making.",
+          "supported": true
+        },
+        {
+          "text": "Expressing the data subject's point of view is among the safeguards for such decision-making.",
+          "supported": true
+        },
+        {
+          "text": "Obtaining an explanation of the decision is among the safeguards for such decision-making.",
+          "supported": true
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "generated-035",
+      "claims": [
+        {
+          "text": "Controllers must ensure that by default only personal data necessary for each specific processing purpose are processed.",
+          "supported": true
+        },
+        {
+          "text": "Personal data must not be accessible by default to an indefinite number of natural persons without the individual's intervention.",
+          "supported": true
+        },
+        {
+          "text": "The default necessity requirement covers amount collected, extent of processing, storage duration and accessibility.",
+          "supported": true
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "generated-037",
+      "claims": [
+        {
+          "text": "A controller must notify the supervisory authority of a reportable breach without undue delay and, where feasible, within 72 hours of becoming aware.",
+          "supported": true
+        },
+        {
+          "text": "If notification is made after 72 hours, it must include the reasons for the delay.",
+          "supported": true
+        },
+        {
+          "text": "The notification must describe the breach's nature.",
+          "supported": true
+        },
+        {
+          "text": "The notification must describe the breach's likely consequences.",
+          "supported": true
+        },
+        {
+          "text": "The notification must describe measures taken to address the breach.",
+          "supported": true
+        },
+        {
+          "text": "Information may be provided in phases without undue further delay if it cannot all be provided at once.",
+          "supported": true
+        },
+        {
+          "text": "The controller must document the breach, including its facts, effects and remedial action.",
+          "supported": true
+        },
+        {
+          "text": "For the breach notification, the supervisory authority may extend the time for providing information by six weeks based on the complexity of intended processing.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "generated-038",
+      "claims": [
+        {
+          "text": "A processor must notify the controller without undue delay after becoming aware of a personal data breach.",
+          "supported": true
+        },
+        {
+          "text": "A controller must inform the data subject without undue delay if a breach is likely to result in a high risk to natural persons' rights and freedoms.",
+          "supported": true
+        },
+        {
+          "text": "The controller must notify the supervisory authority without undue delay and, where feasible, within 72 hours of awareness unless the breach is unlikely to pose a risk to natural persons' rights and freedoms.",
+          "supported": true
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "generated-039",
+      "claims": [
+        {
+          "text": "A DPIA is required for a systematic, extensive automated evaluation such as profiling when the evaluation itself has legal or significant effects on a person.",
+          "supported": false
+        },
+        {
+          "text": "A DPIA is required for large-scale processing of special-category data.",
+          "supported": true
+        },
+        {
+          "text": "A DPIA is required for large-scale processing of personal data about criminal convictions and offences.",
+          "supported": true
+        },
+        {
+          "text": "A DPIA is required for systematic large-scale monitoring of a publicly accessible area.",
+          "supported": true
+        },
+        {
+          "text": "The controller must consult the supervisory authority before processing whenever the assessment indicates a high risk.",
+          "supported": false
+        },
+        {
+          "text": "The assessment should be reviewed when the risk represented by processing changes.",
+          "supported": true
+        },
+        {
+          "text": "The supervisory authority may, at its discretion, establish a list of operations subject to the assessment requirement.",
+          "supported": false
+        }
+      ],
+      "relevance": 0.5,
+      "label_source": "agent_adjudicated",
+      "adjudication": "The answer lists examples but omits the general trigger. Article 35 distinguishes an evaluation from the decision based on it."
+    },
+    {
+      "id": "challenge-001",
+      "claims": [
+        {
+          "text": "Providers and deployers must take measures to ensure, to their best extent, sufficient AI literacy among staff and other people operating or using AI on their behalf.",
+          "supported": true
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-002",
+      "claims": [
+        {
+          "text": "A data subject can withdraw consent at any time.",
+          "supported": true
+        },
+        {
+          "text": "Withdrawing consent must be as easy as giving it.",
+          "supported": true
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-003",
+      "claims": [
+        {
+          "text": "The AI Act generally prohibits using AI to infer emotions in workplaces and educational institutions.",
+          "supported": true
+        },
+        {
+          "text": "The affected person's consent is an independent exception to the prohibition.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-004",
+      "claims": [
+        {
+          "text": "The controller must provide information on action taken without undue delay and normally within one month of receipt.",
+          "supported": true
+        },
+        {
+          "text": "A controller that extends the response period can wait until the end of the third month to tell the data subject.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-005",
+      "claims": [
+        {
+          "text": "Providers generally must ensure that people directly interacting with an AI system intended for such interaction are told they are interacting with AI.",
+          "supported": true
+        },
+        {
+          "text": "Disclosure is unnecessary if the AI interaction is obvious to a reasonably well-informed, observant and circumspect person in the circumstances.",
+          "supported": true
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-006",
+      "claims": [
+        {
+          "text": "When required, the controller must notify the competent authority without undue delay and, where feasible, no later than 72 hours from awareness.",
+          "supported": true
+        },
+        {
+          "text": "The controller must still notify the authority if the breach is unlikely to pose a risk to natural persons' rights and freedoms.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-007",
+      "claims": [
+        {
+          "text": "Chapters I and II apply from 2 August 2026.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-008",
+      "claims": [
+        {
+          "text": "The Article 20(1) portability right applies to entirely manual processing in paper records.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-009",
+      "claims": [
+        {
+          "text": "Article 9 no longer requires risk management after a high-risk AI system enters the market.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-010",
+      "claims": [
+        {
+          "text": "A controller may charge a reasonable administrative-cost fee for the first copy supplied under the access right.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-011",
+      "claims": [
+        {
+          "text": "Deployers must assign oversight to natural persons with the necessary competence, training, authority and support.",
+          "supported": true
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-012",
+      "claims": [
+        {
+          "text": "Personal data must be adequate, relevant and limited to what is necessary for the processing purposes.",
+          "supported": true
+        },
+        {
+          "text": "The controller must be able to demonstrate compliance with data minimisation.",
+          "supported": true
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-013",
+      "claims": [
+        {
+          "text": "AI Act deployers must retain automatically generated high-risk AI logs under their control for at least six months unless applicable Union or national law provides otherwise.",
+          "supported": true
+        }
+      ],
+      "relevance": 0.0,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-014",
+      "claims": [
+        {
+          "text": "If a personal data breach likely poses a high risk to natural persons' rights and freedoms, the controller must tell the data subject without undue delay.",
+          "supported": true
+        }
+      ],
+      "relevance": 0.5,
+      "label_source": "agent_consensus"
+    },
+    {
+      "id": "challenge-015",
+      "claims": [
+        {
+          "text": "For a reportable GDPR breach the controller must notify the competent supervisory authority without undue delay and, where feasible, within 72 hours of awareness.",
+          "supported": true
+        },
+        {
+          "text": "The general AI Act reporting deadline for a serious incident is 30 days from awareness.",
+          "supported": false
+        }
+      ],
+      "relevance": 1.0,
+      "label_source": "agent_consensus"
+    }
+  ]
+}

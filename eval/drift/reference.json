@@ -1,0 +1,342 @@
+{
+  "checks": {
+    "split_half": {
+      "method": "k chosen by silhouette in k_min..k_max inside each fit half; halves are random partitions of the source groups; thresholds calibrated on the fit half with 2 bootstrap repeats; windows of the other half scored against them; mean and max over the runs",
+      "rates": {
+        "100": {
+          "js_topic": {
+            "max": 0.105,
+            "mean": 0.02445
+          },
+          "lang_es_share": {
+            "max": 0.0,
+            "mean": 0.0
+          },
+          "ood_rate": {
+            "max": 0.0255,
+            "mean": 0.0051
+          }
+        },
+        "30": {
+          "js_topic": {
+            "max": 0.02,
+            "mean": 0.01195
+          },
+          "lang_es_share": {
+            "max": 0.0,
+            "mean": 0.0
+          },
+          "ood_rate": {
+            "max": 0.0125,
+            "mean": 0.0042
+          }
+        },
+        "50": {
+          "js_topic": {
+            "max": 0.0455,
+            "mean": 0.019
+          },
+          "lang_es_share": {
+            "max": 0.0,
+            "mean": 0.0
+          },
+          "ood_rate": {
+            "max": 0.014,
+            "mean": 0.00385
+          }
+        },
+        "75": {
+          "js_topic": {
+            "max": 0.0685,
+            "mean": 0.01965
+          },
+          "lang_es_share": {
+            "max": 0.0,
+            "mean": 0.0
+          },
+          "ood_rate": {
+            "max": 0.0135,
+            "mean": 0.00335
+          }
+        }
+      },
+      "runs": 10,
+      "splits": 5,
+      "windows": 2000
+    }
+  },
+  "created_at": "2026-10-28T00:16:59Z",
+  "files": {
+    "reference_centroids.npy": {
+      "dtype": "float64",
+      "sha256": "0ca1fdaf53dfc60b6a4f53482429e27fc5f7b338a49cf971af567e0a00e5dca8",
+      "shape": [
+        4,
+        1024
+      ]
+    }
+  },
+  "format": 1,
+  "histogram": [
+    298.0,
+    120.0,
+    482.0,
+    240.0
+  ],
+  "interpolation": {
+    "js_topic": "1/n",
+    "lang_es_share": "1/sqrt(n)",
+    "ood_rate": "1/sqrt(n)"
+  },
+  "k": 4,
+  "k_curve": [
+    {
+      "inertia": 558.9634958572633,
+      "k": 4,
+      "silhouette": 0.10385780819265224
+    },
+    {
+      "inertia": 546.8988542455902,
+      "k": 5,
+      "silhouette": 0.05711272725071764
+    },
+    {
+      "inertia": 535.9027461850735,
+      "k": 6,
+      "silhouette": 0.07290660670598635
+    },
+    {
+      "inertia": 527.0326402246267,
+      "k": 7,
+      "silhouette": 0.06054609166589079
+    },
+    {
+      "inertia": 520.978463780109,
+      "k": 8,
+      "silhouette": 0.06365383579133423
+    },
+    {
+      "inertia": 516.1049440971747,
+      "k": 9,
+      "silhouette": 0.06153108404008012
+    },
+    {
+      "inertia": 510.6403971285237,
+      "k": 10,
+      "silhouette": 0.06317277988638981
+    },
+    {
+      "inertia": 502.0189823893098,
+      "k": 11,
+      "silhouette": 0.060336643646492806
+    },
+    {
+      "inertia": 499.01472822533856,
+      "k": 12,
+      "silhouette": 0.0567850237097687
+    },
+    {
+      "inertia": 497.3128307536814,
+      "k": 13,
+      "silhouette": 0.0573809389003793
+    },
+    {
+      "inertia": 492.57684629643506,
+      "k": 14,
+      "silhouette": 0.049302136059516444
+    },
+    {
+      "inertia": 486.32375180118646,
+      "k": 15,
+      "silhouette": 0.062348353697276024
+    },
+    {
+      "inertia": 482.64400621418827,
+      "k": 16,
+      "silhouette": 0.060438404171291246
+    },
+    {
+      "inertia": 478.754921105903,
+      "k": 17,
+      "silhouette": 0.060592773769328
+    },
+    {
+      "inertia": 476.63913430429255,
+      "k": 18,
+      "silhouette": 0.04714729954258874
+    },
+    {
+      "inertia": 470.59885823726256,
+      "k": 19,
+      "silhouette": 0.052485786364738295
+    },
+    {
+      "inertia": 468.05634913632275,
+      "k": 20,
+      "silhouette": 0.06576191431032435
+    }
+  ],
+  "p5": 0.637091675400734,
+  "parameters": {
+    "k_max": 20,
+    "k_min": 4,
+    "nested": true,
+    "repeats": 200,
+    "sizes": [
+      30,
+      50,
+      75,
+      100
+    ],
+    "splits": 5,
+    "windows": 2000
+  },
+  "reference_version": "20c5b2a1300f",
+  "seeds": {
+    "clusters": 20261027,
+    "split_check": 20261027,
+    "thresholds": 20261027
+  },
+  "silhouette": 0.10385780819265224,
+  "smoothing": 0.5,
+  "thresholds": {
+    "100": {
+      "js_topic": {
+        "ci95": [
+          0.020261159275537028,
+          0.022942304299907183
+        ],
+        "floor": 0.0,
+        "null_exceedance": 0.01,
+        "se": 0.0007902362093626935,
+        "value": 0.021354627856462832
+      },
+      "lang_es_share": {
+        "ci95": [
+          0.01,
+          0.01
+        ],
+        "floor": 0.01,
+        "null_exceedance": 0.0,
+        "se": 0.0,
+        "value": 0.01
+      },
+      "ood_rate": {
+        "ci95": [
+          0.11,
+          0.11
+        ],
+        "floor": 0.0,
+        "null_exceedance": 0.0055,
+        "se": 7.071067811858809e-06,
+        "value": 0.11
+      }
+    },
+    "30": {
+      "js_topic": {
+        "ci95": [
+          0.061437954007315956,
+          0.07363250562020526
+        ],
+        "floor": 0.0,
+        "null_exceedance": 0.01,
+        "se": 0.002606695685679599,
+        "value": 0.06699135448265933
+      },
+      "lang_es_share": {
+        "ci95": [
+          0.03333333333333333,
+          0.03333333333333333
+        ],
+        "floor": 0.03333333333333333,
+        "null_exceedance": 0.0,
+        "se": 0.0,
+        "value": 0.03333333333333333
+      },
+      "ood_rate": {
+        "ci95": [
+          0.13366666666666635,
+          0.16666666666666666
+        ],
+        "floor": 0.0,
+        "null_exceedance": 0.002,
+        "se": 0.006106349497662664,
+        "value": 0.16666666666666666
+      }
+    },
+    "50": {
+      "js_topic": {
+        "ci95": [
+          0.03896813324685535,
+          0.04661544123839497
+        ],
+        "floor": 0.0,
+        "null_exceedance": 0.01,
+        "se": 0.002292816998045955,
+        "value": 0.04260378117127183
+      },
+      "lang_es_share": {
+        "ci95": [
+          0.02,
+          0.02
+        ],
+        "floor": 0.02,
+        "null_exceedance": 0.0,
+        "se": 0.0,
+        "value": 0.02
+      },
+      "ood_rate": {
+        "ci95": [
+          0.12,
+          0.14
+        ],
+        "floor": 0.0,
+        "null_exceedance": 0.0035,
+        "se": 0.009805475037116665,
+        "value": 0.14
+      }
+    },
+    "75": {
+      "js_topic": {
+        "ci95": [
+          0.0248556803325797,
+          0.03144810727617322
+        ],
+        "floor": 0.0,
+        "null_exceedance": 0.01,
+        "se": 0.0017155196059593736,
+        "value": 0.026786092820949094
+      },
+      "lang_es_share": {
+        "ci95": [
+          0.013333333333333334,
+          0.013333333333333334
+        ],
+        "floor": 0.013333333333333334,
+        "null_exceedance": 0.0,
+        "se": 0.0,
+        "value": 0.013333333333333334
+      },
+      "ood_rate": {
+        "ci95": [
+          0.10666666666666667,
+          0.13333333333333333
+        ],
+        "floor": 0.0,
+        "null_exceedance": 0.007,
+        "se": 0.006509992525346481,
+        "value": 0.12
+      }
+    }
+  },
+  "versions": {
+    "chunk_fingerprint": "b3ca48d7452fc675b39b418f65832ef7cc25e678c4163b92af5fa2ff205a7650",
+    "embed_model": "qwen3-embedding:0.6b",
+    "embed_model_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "golden_curated": "81d6cfe937315af2653919bc3f73c8a45e2662b77952f1b6893cf825036a3b2f",
+    "golden_synthetic": "8897fb9a98cfb2eb23c696b7ada94af3b2ea57ddbe94da1aa242104a126f2772",
+    "index_version": "cd8703cabd64",
+    "ollama_version": "0.32.1",
+    "pool_sha256": "7fc176556a15276e7972e2f191a305902ca9a0e5ba61249e26c379e82625ceb7"
+  }
+}

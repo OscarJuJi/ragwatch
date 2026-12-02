@@ -1,0 +1,11 @@
+# Dashboards are JSON files in deploy/grafana/dashboards/, mounted at /etc/grafana/dashboards.
+apiVersion: 1
+
+providers:
+  - name: ragwatch
+    folder: RAGWatch
+    type: file
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards

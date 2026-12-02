@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>Revisión del juez de RAGWatch</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.52 Inter, system-ui, sans-serif; color: #17242d; background: #f1f4f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { margin: auto; max-width: 76rem; padding: 2.5rem clamp(1rem, 4vw, 3rem); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { letter-spacing: -.035em; line-height: 1.12; }
+    h2 { margin-bottom: .7rem; font-size: 1.25rem; }
+    h3 { margin-bottom: .35rem; font-size: 1rem; }
+    header p, .muted { color: #495b62; }
+    input, select, textarea, button { font: inherit; }
+    input:not([type=file]), select, textarea { background: white; border: 1px solid #83929a; border-radius: .35rem; color: inherit; padding: .45rem .55rem; }
+    button { background: #fff; border: 1px solid #83929a; border-radius: .35rem; color: inherit; cursor: pointer; padding: .45rem .75rem; }
+    button.primary { background: #125b55; border-color: #125b55; color: #fff; }
+    button:disabled { cursor: default; opacity: .55; }
+    :focus-visible { outline: 3px solid #206cac; outline-offset: 2px; }
+    .line { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem; }
+    .line label { font-weight: 600; }
+    .session { align-items: end; justify-content: space-between; }
+    .session label { display: grid; gap: .25rem; }
+    .session input { min-width: 0; width: min(20rem, 100%); }
+    nav { border-block: 1px solid #c9d1d3; margin: 1rem 0; padding: .9rem 0; }
+    nav select { max-width: 100%; }
+    #progress { margin-left: auto; }
+    #notice { color: #81381b; min-height: 1.5em; }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+    section { background: white; border: 1px solid #d5dddd; border-radius: .65rem; padding: clamp(.95rem, 2vw, 1.5rem); }
+    section + section { margin-top: 1rem; }
+    .columns > section { margin-top: 0; }
+    .preserve, #evidence p { overflow-wrap: anywhere; white-space: pre-wrap; }
+    #evidence article { border-top: 1px solid #e0e5e5; padding: .75rem 0; }
+    #evidence article p { margin-bottom: 0; }
+    #claims { display: grid; gap: .75rem; }
+    .claim { border: 1px solid #d5dddd; border-radius: .45rem; padding: .65rem; }
+    .claim label { display: block; font-weight: 600; }
+    .claim textarea { min-height: 4rem; padding: .5rem; resize: vertical; width: 100%; }
+    .claim .line { justify-content: space-between; margin-top: .35rem; }
+    .review-actions { margin-top: 1rem; }
+    .review-actions .line + .line { margin-top: .75rem; }
+    #review-status { font-weight: 600; }
+    @media (max-width: 52rem) { .columns { grid-template-columns: 1fr; } #progress { margin-left: 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Revisión del juez de RAGWatch</h1>
+      <p>Revisa cada respuesta a partir de las fuentes mostradas. Confirma los casos que hayas revisado y descarga el archivo JSON para registrar tus etiquetas.</p>
+    </header>
+    <div class="line session">
+      <label for="reviewer">Nombre del revisor<input id="reviewer" autocomplete="off" maxlength="120"></label>
+      <div class="line">
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+        <button id="import">Abrir revisiones guardadas</button>
+        <button id="export" class="primary" disabled>Descargar revisiones</button>
+      </div>
+    </div>
+    <nav class="line" aria-label="Casos">
+      <button id="previous">Anterior</button>
+      <label for="case-select">Caso</label>
+      <select id="case-select"></select>
+      <button id="next">Siguiente</button>
+      <output id="progress" aria-live="polite"></output>
+    </nav>
+    <p id="notice" role="status"></p>
+    <div class="columns">
+      <section aria-labelledby="sample-title">
+        <h2 id="sample-title">Pregunta y respuesta</h2>
+        <h3>Pregunta</h3>
+        <p id="question" class="preserve"></p>
+        <h3>Respuesta</h3>
+        <p id="answer" class="preserve"></p>
+        <h3>Fuentes disponibles</h3>
+        <div id="evidence"></div>
+      </section>
+      <section aria-labelledby="label-title">
+        <h2 id="label-title">Etiquetas</h2>
+        <p id="draft-notice" class="muted" hidden>Este caso incluye una propuesta preliminar. Corrige sus afirmaciones, veredictos y relevancia antes de confirmar.</p>
+        <p>Separa las afirmaciones verificables. Conserva cantidades, condiciones y excepciones. Una afirmación tiene apoyo si la fuente la dice o permite deducirla directamente.</p>
+        <div id="claims"></div>
+        <div class="review-actions">
+          <div class="line"><button id="add-claim">Añadir afirmación</button></div>
+          <div class="line">
+            <label for="relevance">Relevancia</label>
+            <select id="relevance">
+              <option value="">Seleccionar</option>
+              <option value="1">1 · Responde por completo</option>
+              <option value="0.5">0,5 · Responde en parte</option>
+              <option value="0">0 · No responde</option>
+            </select>
+          </div>
+          <div class="line">
+            <button id="confirm" class="primary">Confirmar revisión</button>
+            <output id="review-status" aria-live="polite"></output>
+          </div>
+          <p id="claimless" class="muted" hidden>Si la respuesta carece de afirmaciones verificables, puedes confirmar con la lista vacía.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="application/json" id="case-data">{{REVIEW_DATA}}</script>
+  <script>
+    'use strict';
+    const get = id => document.getElementById(id);
+    const data = JSON.parse(get('case-data').textContent);
+    const caseIds = new Set(data.cases.map(item => item.id));
+    const cacheKey = `ragwatch-judge-review-${data.schema_version}-${data.dataset_sha256}`;
+    const confirmed = new Map();
+    const edits = new Map();
+    let index = 0;
+
+    function element(tag, text) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      return node;
+    }
+
+    function currentCase() {
+      return data.cases[index];
+    }
+
+    function exported() {
+      return {
+        schema_version: data.schema_version,
+        dataset_sha256: data.dataset_sha256,
+        reviewer: get('reviewer').value.trim(),
+        labels: data.cases.filter(item => confirmed.has(item.id)).map(item => confirmed.get(item.id)),
+      };
+    }
+
+    function restore(saved) {
+      if (!saved || saved.schema_version !== data.schema_version ||
+          saved.dataset_sha256 !== data.dataset_sha256 || typeof saved.reviewer !== 'string' ||
+          !saved.reviewer.trim() || !Array.isArray(saved.labels)) {
+        throw new Error('El archivo no contiene revisiones para este conjunto de casos.');
+      }
+      const seen = new Set();
+      for (const label of saved.labels) {
+        if (!label || !caseIds.has(label.id) || seen.has(label.id) ||
+            ![0, 0.5, 1].includes(label.relevance) || !Array.isArray(label.claims) ||
+            label.claims.some(claim => !claim || typeof claim.text !== 'string' ||
+              !claim.text.trim() || typeof claim.supported !== 'boolean')) {
+          throw new Error('El archivo incluye una revisión inválida o duplicada.');
+        }
+        seen.add(label.id);
+      }
+      if (confirmed.size && get('reviewer').value.trim() !== saved.reviewer.trim()) {
+        throw new Error('El archivo corresponde a otro revisor.');
+      }
+      get('reviewer').value = saved.reviewer.trim();
+      for (const label of saved.labels) {
+        confirmed.set(label.id, label);
+        edits.delete(label.id);
+      }
+    }
+
+    function persist() {
+      try { localStorage.setItem(cacheKey, JSON.stringify(exported())); }
+      catch { /* Downloaded reviews can still be saved and reopened. */ }
+    }
+
+    function editFor(item) {
+      if (!edits.has(item.id)) {
+        const initial = confirmed.get(item.id) || item.draft || {claims: [], relevance: null};
+        edits.set(item.id, {claims: initial.claims.map(claim => ({...claim})), relevance: initial.relevance});
+      }
+      return edits.get(item.id);
+    }
+
+    function refreshStatus() {
+      const item = currentCase();
+      const selected = get('case-select');
+      selected.value = String(index);
+      for (const [i, entry] of data.cases.entries()) {
+        const cohort = {generated: 'generada', challenge: 'de desafío'}[entry.cohort];
+        selected.options[i].textContent = `${i + 1} · ${entry.id}${cohort ? ` (${cohort})` : ''}${confirmed.has(entry.id) ? ' ✓' : ''}`;
+      }
+      get('previous').disabled = index === 0;
+      get('next').disabled = index === data.cases.length - 1;
+      get('progress').textContent = `${confirmed.size} de ${data.cases.length} revisados`;
+      get('review-status').textContent = confirmed.has(item.id) ? 'Confirmado' : 'Pendiente';
+      get('reviewer').readOnly = confirmed.size > 0;
+      get('export').disabled = !confirmed.size || !get('reviewer').value.trim();
+    }
+
+    function changed() {
+      confirmed.delete(currentCase().id);
+      get('notice').textContent = '';
+      persist();
+      refreshStatus();
+    }
+
+    function showClaims() {
+      const list = get('claims');
+      const claims = editFor(currentCase()).claims;
+      list.replaceChildren();
+      get('claimless').hidden = claims.length > 0;
+      for (const [i, claim] of claims.entries()) {
+        const row = element('div', '');
+        row.className = 'claim';
+        const text = document.createElement('textarea');
+        text.id = `claim-text-${i}`;
+        text.value = claim.text;
+        text.addEventListener('input', () => { claim.text = text.value; changed(); });
+        const label = element('label', `Afirmación ${i + 1}`);
+        label.htmlFor = text.id;
+        const actions = element('div', '');
+        actions.className = 'line';
+        const verdict = document.createElement('select');
+        verdict.setAttribute('aria-label', `Apoyo de la afirmación ${i + 1}`);
+        for (const [value, description] of [['', 'Seleccionar apoyo'], ['true', 'Con apoyo'], ['false', 'Sin apoyo']]) {
+          const option = element('option', description);
+          option.value = value;
+          verdict.append(option);
+        }
+        verdict.value = claim.supported === null ? '' : String(claim.supported);
+        verdict.addEventListener('change', () => {
+          claim.supported = verdict.value === '' ? null : verdict.value === 'true';
+          changed();
+        });
+        const remove = element('button', 'Eliminar');
+        remove.setAttribute('aria-label', `Eliminar afirmación ${i + 1}`);
+        remove.addEventListener('click', () => {
+          claims.splice(i, 1);
+          changed();
+          showClaims();
+          (get(`claim-text-${i}`) || get('add-claim')).focus();
+        });
+        actions.append(verdict, remove);
+        row.append(label, text, actions);
+        list.append(row);
+      }
+    }
+
+    function showCase() {
+      const item = currentCase();
+      get('notice').textContent = '';
+      get('question').textContent = item.question;
+      get('answer').textContent = item.answer || 'Sin respuesta';
+      get('draft-notice').hidden = !item.draft || confirmed.has(item.id);
+      const sources = get('evidence');
+      sources.replaceChildren();
+      if (item.evidence.length === 0) sources.append(element('p', 'No hay bloques de evidencia.'));
+      for (const block of item.evidence) {
+        const article = document.createElement('article');
+        article.append(element('h3', `[${block.number}] ${block.ref}`));
+        if (block.breadcrumb && block.breadcrumb !== block.ref) {
+          const detail = element('p', block.breadcrumb);
+          detail.className = 'muted';
+          article.append(detail);
+        }
+        article.append(element('p', block.text));
+        sources.append(article);
+      }
+      const relevance = editFor(item).relevance;
+      get('relevance').value = relevance === null ? '' : String(relevance);
+      showClaims();
+      refreshStatus();
+    }
+
+    for (const [i, item] of data.cases.entries()) {
+      const option = element('option', item.id);
+      option.value = String(i);
+      get('case-select').append(option);
+    }
+    get('case-select').addEventListener('change', event => { index = Number(event.target.value); showCase(); });
+    get('previous').addEventListener('click', () => { index -= 1; showCase(); });
+    get('next').addEventListener('click', () => { index += 1; showCase(); });
+    get('reviewer').addEventListener('input', () => { persist(); refreshStatus(); });
+    get('add-claim').addEventListener('click', () => {
+      const claims = editFor(currentCase()).claims;
+      claims.push({text: '', supported: null});
+      changed();
+      showClaims();
+      get(`claim-text-${claims.length - 1}`).focus();
+    });
+    get('relevance').addEventListener('change', event => {
+      editFor(currentCase()).relevance = event.target.value === '' ? null : Number(event.target.value);
+      changed();
+    });
+    get('confirm').addEventListener('click', () => {
+      const item = currentCase();
+      const edit = editFor(item);
+      if (!get('reviewer').value.trim()) {
+        get('notice').textContent = 'Escribe el nombre del revisor.';
+        get('reviewer').focus();
+        return;
+      }
+      if (edit.relevance === null || edit.claims.some(claim => !claim.text.trim() || claim.supported === null)) {
+        get('notice').textContent = 'Completa la relevancia, el texto y el apoyo de cada afirmación.';
+        return;
+      }
+      confirmed.set(item.id, {
+        id: item.id,
+        claims: edit.claims.map(claim => ({text: claim.text.trim(), supported: claim.supported})),
+        relevance: edit.relevance,
+      });
+      get('notice').textContent = '';
+      persist();
+      refreshStatus();
+    });
+    get('import').addEventListener('click', () => get('import-file').click());
+    get('import-file').addEventListener('change', async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        restore(JSON.parse(await file.text()));
+        persist();
+        showCase();
+      } catch (error) {
+        get('notice').textContent = error instanceof SyntaxError ? 'El archivo JSON es inválido.' : error.message;
+      } finally {
+        event.target.value = '';
+      }
+    });
+    get('export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(exported(), null, 2) + '\n'], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const link = element('a', '');
+      link.download = 'ragwatch-judge-reviews.json';
+      link.href = url;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    try {
+      const saved = localStorage.getItem(cacheKey);
+      if (saved && JSON.parse(saved).reviewer) restore(JSON.parse(saved));
+    } catch { /* Users can still reopen a downloaded review file. */ }
+    const firstUnreviewed = data.cases.findIndex(item => !confirmed.has(item.id));
+    if (firstUnreviewed !== -1) index = firstUnreviewed;
+    showCase();
+  </script>
+</body>
+</html>

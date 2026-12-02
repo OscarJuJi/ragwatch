@@ -1,0 +1,29 @@
+global:
+  smtp_smarthost: mailpit:1025
+  smtp_from: alerts@ragwatch.test
+  smtp_require_tls: false
+
+route:
+  receiver: ticket
+  group_by: [alertname, severity]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+  routes:
+    - receiver: page
+      matchers:
+        - severity="page"
+      group_wait: 5s
+    - receiver: ticket
+      matchers:
+        - severity="ticket"
+
+receivers:
+  - name: page
+    email_configs:
+      - to: page@ragwatch.test
+        send_resolved: true
+  - name: ticket
+    email_configs:
+      - to: ticket@ragwatch.test
+        send_resolved: true

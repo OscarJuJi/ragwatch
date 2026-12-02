@@ -1,0 +1,137 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+
+  deploy-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate Compose configuration
+        run: |
+          docker compose config --quiet
+          docker compose --profile canary config --quiet
+          docker compose --profile canary -f compose.yaml -f loadtest/failover.compose.yaml config --quiet
+      - name: Validate both Nginx routing modes
+        run: |
+          canary_config=$(docker compose --profile canary config --format json)
+          nginx_image=$(jq -er '.services.nginx.image' <<< "$canary_config")
+          docker run --rm --network none --entrypoint /bin/sh \
+            -v "$PWD/deploy/nginx:/etc/nginx/conf.d:ro" "$nginx_image" -ec '
+              nginx -t
+              mkdir -p /etc/nginx/routing
+              if sh /etc/nginx/conf.d/set-mode.sh split; then exit 1; fi
+              test ! -e /etc/nginx/routing/split.conf
+              printf "canary canary;\n" > /etc/nginx/routing/split.conf
+              nginx -t
+            '
+      - name: Validate Prometheus, Alertmanager and OpenTelemetry Collector configuration
+        run: |
+          compose_config=$(docker compose config --format json)
+          prometheus_image=$(jq -er '.services.prometheus.image' <<< "$compose_config")
+          alertmanager_image=$(jq -er '.services.alertmanager.image' <<< "$compose_config")
+          collector_image=$(jq -er '.services["otel-collector"].image' <<< "$compose_config")
+
+          docker run --rm --entrypoint /bin/sh \
+            -v "$PWD/deploy/prometheus:/etc/prometheus:ro" -w /etc/prometheus \
+            "$prometheus_image" -ec '
+              promtool check config prometheus.yml
+              promtool check rules rules/*.yml
+              promtool test rules tests/*.yml
+            '
+          docker run --rm --entrypoint /bin/amtool \
+            -v "$PWD/deploy/alertmanager:/etc/alertmanager:ro" \
+            "$alertmanager_image" check-config /etc/alertmanager/alertmanager.yml
+          docker run --rm -v "$PWD/deploy/otel-collector:/etc/otelcol-contrib:ro" \
+            "$collector_image" validate --config=/etc/otelcol-contrib/config.yaml
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.6-pg17
+        env:
+          POSTGRES_USER: ragwatch
+          POSTGRES_PASSWORD: ragwatch
+          POSTGRES_DB: ragwatch
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U ragwatch -d ragwatch"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: pytest -q -m postgres
+
+  # Retrieval gate (docs/design.md §8.4) from the committed embeddings cache: no Ollama,
+  # Postgres or Docker. Only the reranker model is downloaded, and then cached.
+  eval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - name: Reranker cache path and key (pinned revision and variant file)
+        id: reranker
+        run: >-
+          python -c "from ragwatch.config import Settings;
+          from ragwatch.retrieval.config import load_retrieval_config;
+          from ragwatch.retrieval.rerank import MINILM, MINILM_FILES, model_dir;
+          settings = Settings();
+          variant = load_retrieval_config(settings.retrieval_config).rerank_variant;
+          print('path=' + model_dir(MINILM, settings.model_cache_dir).as_posix());
+          print('key=minilm-' + MINILM.revision + '-' + MINILM_FILES[variant].replace('/', '-'))"
+          >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.reranker.outputs.path }}
+          key: ${{ steps.reranker.outputs.key }}
+      - name: Production retriever from the embeddings cache
+        run: >-
+          ragwatch eval run --retriever hybrid-minilm --suite curated --suite synthetic
+          --embeddings-cache eval/cache --output gate-run.json
+      - name: Gate against the baseline
+        run: ragwatch eval gate --run gate-run.json --baseline eval/baseline.json
+      - name: Self-test, a weaker retriever must fail the gate
+        run: |
+          ragwatch eval run --retriever bm25 --suite curated --suite synthetic \
+            --embeddings-cache eval/cache --output gate-bm25.json
+          # The retriever differs from the baseline's; admitting that one change, the gate
+          # compares the scores and must report a regression (1).
+          status=0
+          ragwatch eval gate --run gate-bm25.json --baseline eval/baseline.json \
+            --allow-retriever-change || status=$?
+          if [ "$status" -ne 1 ]; then
+            echo "expected the gate to exit 1 for bm25, got $status"
+            exit 1
+          fi

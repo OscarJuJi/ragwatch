@@ -1,0 +1,260 @@
+rule_files:
+  - ../rules/slos.yml
+  - ../rules/alerts.yml
+  - ../rules/quality-gates.yml
+evaluation_interval: 1m
+fuzzy_compare: true
+group_eval_order:
+  - ragwatch-slos
+  - ragwatch-quality-gates
+  - ragwatch-alerts
+tests:
+
+  - name: Availability counts 4xx as available and ignores other routes and methods
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="POST",status="200"}'
+        values: "0+85x360"
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="POST",status="422"}'
+        values: "0+5x360"
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="POST",status="503"}'
+        values: "0+10x360"
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="GET",status="500"}'
+        values: "0+1000x360"
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/healthz",method="POST",status="500"}'
+        values: "0+1000x360"
+    alert_rule_test:
+      - eval_time: 6h
+        alertname: RagAvailabilityFastBurn
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: "/v1/ask is rapidly spending its availability error budget"
+              runbook_url: docs/runbooks/RagAvailabilityFastBurn.md
+      - eval_time: 6h
+        alertname: RagAvailabilitySlowBurn
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: "/v1/ask is persistently spending its availability error budget"
+              runbook_url: docs/runbooks/RagAvailabilitySlowBurn.md
+    promql_expr_test:
+      - expr: 'rag:ask_availability:ratio28d'
+        eval_time: 6h
+        exp_samples:
+          - labels: 'rag:ask_availability:ratio28d{}'
+            value: 0.9
+      - expr: 'rag:ask_error_budget_remaining:ratio28d'
+        eval_time: 6h
+        exp_samples:
+          - labels: 'rag:ask_error_budget_remaining:ratio28d{}'
+            value: -19
+      - expr: 'rag:ask_error_budget_burn:rate5m'
+        eval_time: 6h
+        exp_samples:
+          - labels: 'rag:ask_error_budget_burn:rate5m{}'
+            value: 20
+      - expr: 'rag:ask_error_budget_burn:rate30m'
+        eval_time: 6h
+        exp_samples:
+          - labels: 'rag:ask_error_budget_burn:rate30m{}'
+            value: 20
+      - expr: 'rag:ask_error_budget_burn:rate1h'
+        eval_time: 6h
+        exp_samples:
+          - labels: 'rag:ask_error_budget_burn:rate1h{}'
+            value: 20
+      - expr: 'rag:ask_error_budget_burn:rate6h'
+        eval_time: 6h
+        exp_samples:
+          - labels: 'rag:ask_error_budget_burn:rate6h{}'
+            value: 20
+
+  - name: Fast and slow burn both require the long window after a short spike
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="POST",status="200"}'
+        values: "0+100x365"
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="POST",status="500"}'
+        values: "0x360 50+50x4"
+    alert_rule_test:
+      - eval_time: 6h5m
+        alertname: RagAvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 6h5m
+        alertname: RagAvailabilitySlowBurn
+        exp_alerts: []
+    promql_expr_test:
+      - expr: 'rag:ask_error_budget_burn:rate5m > bool 14.4'
+        eval_time: 6h5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: 'rag:ask_error_budget_burn:rate30m > bool 6'
+        eval_time: 6h5m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: 'rag:ask_error_budget_burn:rate1h > bool 14.4'
+        eval_time: 6h5m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: 'rag:ask_error_budget_burn:rate6h > bool 6'
+        eval_time: 6h5m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+
+  - name: Fast and slow burn both require recent errors after an incident ends
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="POST",status="200"}'
+        values: "0+90x360"
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="POST",status="500"}'
+        values: "0+10x330 3300x29"
+    alert_rule_test:
+      - eval_time: 6h
+        alertname: RagAvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 6h
+        alertname: RagAvailabilitySlowBurn
+        exp_alerts: []
+    promql_expr_test:
+      - expr: 'rag:ask_error_budget_burn:rate5m > bool 14.4'
+        eval_time: 6h
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: 'rag:ask_error_budget_burn:rate30m > bool 6'
+        eval_time: 6h
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: 'rag:ask_error_budget_burn:rate6h > bool 6'
+        eval_time: 6h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+
+  - name: Absent 5xx series yields a full budget with traffic
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="POST",status="422"}'
+        values: "0+1x10"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: RagAvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: RagAvailabilitySlowBurn
+        exp_alerts: []
+    promql_expr_test:
+      - expr: 'rag:ask_availability:ratio28d'
+        eval_time: 10m
+        exp_samples:
+          - labels: 'rag:ask_availability:ratio28d{}'
+            value: 1
+      - expr: 'rag:ask_error_budget_remaining:ratio28d'
+        eval_time: 10m
+        exp_samples:
+          - labels: 'rag:ask_error_budget_remaining:ratio28d{}'
+            value: 1
+      - expr: 'rag:ask_error_budget_burn:rate5m'
+        eval_time: 10m
+        exp_samples:
+          - labels: 'rag:ask_error_budget_burn:rate5m{}'
+            value: 0
+
+  - name: An idle API has no availability or budget measurement
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="POST",status="200"}'
+        values: "0x10"
+      - series: 'http_requests_total{job="api",instance="api:8000",route="/v1/ask",method="POST",status="503"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: RagAvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: RagAvailabilitySlowBurn
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: RagLatencyP95High
+        exp_alerts: []
+    promql_expr_test:
+      - expr: 'rag:ask_availability:ratio28d'
+        eval_time: 10m
+        exp_samples: []
+      - expr: 'rag:ask_error_budget_remaining:ratio28d'
+        eval_time: 10m
+        exp_samples: []
+      - expr: 'rag:ask_error_budget_burn:rate5m'
+        eval_time: 10m
+        exp_samples: []
+
+  - name: High serving latency fires at its hold time and request TTFT combines providers
+    interval: 1m
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{job="api",instance="api:8000",route="/v1/ask",method="POST",status="200",le="12"}'
+        values: "0x11"
+      - series: 'http_request_duration_seconds_bucket{job="api",instance="api:8000",route="/v1/ask",method="POST",status="200",le="20"}'
+        values: "0+100x11"
+      - series: 'http_request_duration_seconds_bucket{job="api",instance="api:8000",route="/v1/ask",method="POST",status="200",le="+Inf"}'
+        values: "0+100x11"
+      - series: 'http_request_duration_seconds_bucket{job="api",instance="api:8000",route="/v1/ask",method="GET",status="200",le="12"}'
+        values: "0+10000x11"
+      - series: 'http_request_duration_seconds_bucket{job="api",instance="api:8000",route="/v1/ask",method="GET",status="200",le="+Inf"}'
+        values: "0+10000x11"
+      - series: 'rag_request_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="ollama",le="3"}'
+        values: "0x11"
+      - series: 'rag_request_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="ollama",le="5"}'
+        values: "0+100x11"
+      - series: 'rag_request_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="ollama",le="+Inf"}'
+        values: "0+100x11"
+      - series: 'rag_request_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="nim",le="3"}'
+        values: "0x11"
+      - series: 'rag_request_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="nim",le="5"}'
+        values: "0+200x11"
+      - series: 'rag_request_time_to_first_token_seconds_bucket{job="api",instance="api:8000",provider="nim",le="+Inf"}'
+        values: "0+200x11"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: RagLatencyP95High
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: RagLatencyP95High
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: "/v1/ask p95 latency is above 12 seconds"
+              runbook_url: docs/runbooks/RagLatencyP95High.md
+    promql_expr_test:
+      - expr: 'rag:ask_latency_p95_seconds:rate5m'
+        eval_time: 11m
+        exp_samples:
+          - labels: 'rag:ask_latency_p95_seconds:rate5m{}'
+            value: 19.6
+      - expr: 'rag:ask_ttft_p95_seconds:rate5m'
+        eval_time: 11m
+        exp_samples:
+          - labels: 'rag:ask_ttft_p95_seconds:rate5m{}'
+            value: 4.9
+
+  - name: Serving latency at or below the target does not fire
+    interval: 1m
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{job="api",instance="api:8000",route="/v1/ask",method="POST",status="200",le="12"}'
+        values: "0+100x11"
+      - series: 'http_request_duration_seconds_bucket{job="api",instance="api:8000",route="/v1/ask",method="POST",status="200",le="20"}'
+        values: "0+100x11"
+      - series: 'http_request_duration_seconds_bucket{job="api",instance="api:8000",route="/v1/ask",method="POST",status="200",le="+Inf"}'
+        values: "0+100x11"
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: RagLatencyP95High
+        exp_alerts: []

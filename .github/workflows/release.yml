@@ -1,0 +1,70 @@
+name: release
+
+"on":
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghcr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the version tag
+        shell: bash
+        run: |
+          version_pattern='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*)?$'
+          if [[ ! "$GITHUB_REF_NAME" =~ $version_pattern ]] || ((${#GITHUB_REF_NAME} > 128)); then
+            echo 'Expected a Docker-compatible vMAJOR.MINOR.PATCH version tag.' >&2
+            exit 1
+          fi
+
+  validate:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build and check the release image
+        id: build
+        shell: bash
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}"
+          revision=$(git rev-parse HEAD)
+          docker build --tag "$image" \
+            --build-arg "RAGWATCH_RELEASE=${revision}" \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${revision}" \
+            --label "org.opencontainers.image.version=${GITHUB_REF_NAME}" \
+            .
+          docker run --rm --network none --entrypoint ragwatch "$image" --help
+          runtime_release=$(docker run --rm --network none --env RAGWATCH_RELEASE=dev \
+            --entrypoint python "$image" -c 'from ragwatch.config import Settings; print(Settings().release)')
+          test "$runtime_release" = "$revision"
+          printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
+      - name: Publish to GHCR
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ${{ steps.build.outputs.image }}
+        run: |
+          printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          reference=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
+          [[ "$reference" == "${IMAGE%:*}@sha256:"* ]]
+          docker buildx imagetools inspect "$reference" >/dev/null
+          printf 'Published `%s`\n\nDeploy with `%s`\n' "$IMAGE" "$reference" >> "$GITHUB_STEP_SUMMARY"

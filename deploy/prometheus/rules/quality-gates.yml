@@ -1,0 +1,7 @@
+groups:
+  - name: ragwatch-quality-gates
+    rules:
+      # Enable after the judge passes validation against human labels (design §9).
+      # Continue collecting the judge SLIs regardless of the alert gate.
+      - record: rag:faithfulness_alert_enabled
+        expr: vector(0)

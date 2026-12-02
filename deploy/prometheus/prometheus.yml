@@ -1,0 +1,94 @@
+# Prometheus (docs/design.md §7.1), started with --enable-feature=exemplar-storage.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+storage:
+  tsdb:
+    # A laptop budget: 30 days cover the 28-day availability SLO window (docs/design.md §7.5),
+    # and the size cap bounds disk use, whichever limit is reached first.
+    retention:
+      time: 30d
+      size: 2GB
+
+scrape_configs:
+  # The API answers in OpenMetrics, the only text format that carries exemplars (its latency
+  # histograms have trace_id exemplars), when the scrape asks for it; the classic text format
+  # is the fallback.
+  - job_name: api
+    scrape_protocols: &api_scrape_protocols
+      - OpenMetricsText1.0.0
+      - OpenMetricsText0.0.1
+      - PrometheusText1.0.0
+      - PrometheusText0.0.4
+    static_configs:
+      - targets: ["api:8000"]
+
+  # Docker DNS only discovers this target while the optional Compose service exists.
+  - job_name: api-canary
+    scrape_protocols: *api_scrape_protocols
+    dns_sd_configs:
+      - names: [api-canary]
+        type: A
+        port: 8000
+        refresh_interval: 15s
+    relabel_configs:
+      - target_label: instance
+        replacement: api-canary:8000
+
+  # The worker (judge backlog, job runs and durations, retention) answers the same way: its
+  # job-duration histogram carries the trace_id exemplar of each run, but only with trace export
+  # on and in an OpenMetrics scrape (an unsampled span has none, and Prometheus keeps exemplars
+  # from OpenMetrics only). Its worker_job_* series name the job of a run in a label called
+  # `job`, the name Prometheus gives to the label of every target: honor_labels keeps the
+  # worker's own (job="judge") instead of renaming it to exported_job. The target's job is
+  # worker either way, in `up{job="worker"}`.
+  - job_name: worker
+    honor_labels: true
+    scrape_protocols: *api_scrape_protocols
+    static_configs:
+      - targets: ["worker:8001"]
+
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8888"]
+
+  - job_name: postgres-exporter
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+
+  # Batch jobs push with their own job and instance labels; keep them.
+  - job_name: pushgateway
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]
+
+  # Prometheus itself and the trace and log stores; `up{job="loki"}` stands in for the
+  # healthcheck that Loki's image cannot run.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
+
+  - job_name: mailpit
+    static_configs:
+      - targets: ["mailpit:8025"]
+
+  - job_name: tempo
+    static_configs:
+      - targets: ["tempo:3200"]
+
+  - job_name: loki
+    static_configs:
+      - targets: ["loki:3100"]

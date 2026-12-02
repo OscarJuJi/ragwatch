@@ -1,0 +1,40 @@
+{"id":"curated-001","question":"May an employer use an AI system to infer workers' emotions at work?","relevant_provisions":["AI Act Art. 5(1)"],"should_refuse":false}
+{"id":"curated-002","question":"When does an AI system embedded as a safety component of a regulated product count as high-risk?","relevant_provisions":["AI Act Art. 6(1)"],"should_refuse":false}
+{"id":"curated-003","question":"When can a system listed in Annex III be treated as not high-risk because it poses no significant harm?","relevant_provisions":["AI Act Art. 6(3)"],"should_refuse":false}
+{"id":"curated-004","question":"What data governance practices must a provider apply to training, validation and testing data for a high-risk AI system?","relevant_provisions":["AI Act Art. 10(2)"],"should_refuse":false}
+{"id":"curated-005","question":"How representative and error-free should the training and testing data for a high-risk AI system be?","relevant_provisions":["AI Act Art. 10(3)"],"should_refuse":false}
+{"id":"curated-006","question":"When may a high-risk AI provider process special-category personal data to detect bias, considering the GDPR restriction?","relevant_provisions":["AI Act Art. 10(5)","GDPR Art. 9(1)","GDPR Art. 9(2)"],"should_refuse":false}
+{"id":"curated-007","question":"What information must the instructions for a high-risk AI system give its deployer?","relevant_provisions":["AI Act Art. 13(3)"],"should_refuse":false}
+{"id":"curated-008","question":"What must human overseers be able to do when operating a high-risk AI system?","relevant_provisions":["AI Act Art. 14(4)"],"should_refuse":false}
+{"id":"curated-009","question":"What must a high-risk AI provider include in its quality management system?","relevant_provisions":["AI Act Art. 17(1)"],"should_refuse":false}
+{"id":"curated-010","question":"What must deployers do to use high-risk AI in accordance with the provider's instructions?","relevant_provisions":["AI Act Art. 26(1)"],"should_refuse":false}
+{"id":"curated-011","question":"Does an employer need to inform workers before using high-risk AI at the workplace?","relevant_provisions":["AI Act Art. 26(7)"],"should_refuse":false}
+{"id":"curated-012","question":"Which deployers must assess fundamental-rights impacts before their first use of high-risk AI?","relevant_provisions":["AI Act Art. 27(1)"],"should_refuse":false}
+{"id":"curated-013","question":"If a GDPR data protection impact assessment already covers some obligations, how does it interact with the AI Act fundamental-rights assessment?","relevant_provisions":["AI Act Art. 27(4)","GDPR Art. 35(1)"],"should_refuse":false}
+{"id":"curated-014","question":"Which conformity-assessment procedure applies to high-risk AI systems in points 2 to 8 of Annex III?","relevant_provisions":["AI Act Art. 43(2)"],"should_refuse":false}
+{"id":"curated-015","question":"What must a provider do about registration before placing an Annex III high-risk AI system on the Union market?","relevant_provisions":["AI Act Art. 49(1)"],"should_refuse":false}
+{"id":"curated-016","question":"Must people be told when they are interacting directly with an AI chatbot?","relevant_provisions":["AI Act Art. 50(1)"],"should_refuse":false}
+{"id":"curated-017","question":"How must providers mark AI-generated audio, image, video or text output?","relevant_provisions":["AI Act Art. 50(2)"],"should_refuse":false}
+{"id":"curated-018","question":"When a deployer publishes a deepfake video, what disclosure must it make?","relevant_provisions":["AI Act Art. 50(4)"],"should_refuse":false}
+{"id":"curated-019","question":"What documentation must a general-purpose AI model provider maintain about training and testing?","relevant_provisions":["AI Act Art. 53(1)","AI Act Annex XI, Section 1(2)"],"should_refuse":false}
+{"id":"curated-020","question":"What extra model-evaluation duties apply to providers of general-purpose AI models with systemic risk?","relevant_provisions":["AI Act Art. 55(1)"],"should_refuse":false}
+{"id":"curated-021","question":"What must a provider include in its post-market monitoring plan for a high-risk AI system?","relevant_provisions":["AI Act Art. 72(2)","AI Act Art. 72(3)"],"should_refuse":false}
+{"id":"curated-022","question":"Who must report a serious incident involving a high-risk AI system and to which authority?","relevant_provisions":["AI Act Art. 73(1)","AI Act Art. 26(5)"],"should_refuse":false}
+{"id":"curated-023","question":"When may a person ask a deployer for an explanation of a decision based on high-risk AI output?","relevant_provisions":["AI Act Art. 86(1)"],"should_refuse":false}
+{"id":"curated-024","question":"What principles govern the collection and processing of personal data under the GDPR?","relevant_provisions":["GDPR Art. 5(1)"],"should_refuse":false}
+{"id":"curated-025","question":"Who must demonstrate compliance with the GDPR data processing principles?","relevant_provisions":["GDPR Art. 5(2)"],"should_refuse":false}
+{"id":"curated-026","question":"Which lawful bases can justify processing personal data under the GDPR?","relevant_provisions":["GDPR Art. 6(1)"],"should_refuse":false}
+{"id":"curated-027","question":"Can a person withdraw consent to data processing, and what happens to earlier processing?","relevant_provisions":["GDPR Art. 7(3)"],"should_refuse":false}
+{"id":"curated-028","question":"Which kinds of sensitive personal data are generally prohibited from processing by the GDPR?","relevant_provisions":["GDPR Art. 9(1)"],"should_refuse":false}
+{"id":"curated-029","question":"When may special categories of personal data nevertheless be processed under the GDPR?","relevant_provisions":["GDPR Art. 9(2)"],"should_refuse":false}
+{"id":"curated-030","question":"How quickly must a controller respond to a request to exercise GDPR data subject rights?","relevant_provisions":["GDPR Art. 12(3)","GDPR Art. 12(4)"],"should_refuse":false}
+{"id":"curated-031","question":"What information must a controller provide when collecting personal data directly from a person?","relevant_provisions":["GDPR Art. 13(1)","GDPR Art. 13(2)"],"should_refuse":false}
+{"id":"curated-032","question":"What can a data subject obtain under the GDPR right of access?","relevant_provisions":["GDPR Art. 15(1)","GDPR Art. 15(3)"],"should_refuse":false}
+{"id":"curated-033","question":"When may a person demand erasure of their personal data?","relevant_provisions":["GDPR Art. 17(1)"],"should_refuse":false}
+{"id":"curated-034","question":"What right applies to decisions based solely on automated processing that significantly affect a person?","relevant_provisions":["GDPR Art. 22(1)"],"should_refuse":false}
+{"id":"curated-035","question":"What must data controllers ensure by default about the amount and accessibility of personal data processed?","relevant_provisions":["GDPR Art. 25(2)"],"should_refuse":false}
+{"id":"curated-036","question":"Which security measures should a controller or processor consider for personal data processing?","relevant_provisions":["GDPR Art. 32(1)"],"should_refuse":false}
+{"id":"curated-037","question":"Within what period should a controller notify a supervisory authority of a personal data breach?","relevant_provisions":["GDPR Art. 33(1)"],"should_refuse":false}
+{"id":"curated-038","question":"What must a processor do after learning of a personal data breach?","relevant_provisions":["GDPR Art. 33(2)"],"should_refuse":false}
+{"id":"curated-039","question":"When is a data protection impact assessment required under the GDPR?","relevant_provisions":["GDPR Art. 35(1)","GDPR Art. 35(3)"],"should_refuse":false}
+{"id":"curated-040","question":"When must a controller or processor appoint a data protection officer?","relevant_provisions":["GDPR Art. 37(1)","GDPR Art. 37(4)"],"should_refuse":false}

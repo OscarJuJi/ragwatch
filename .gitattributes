@@ -1,0 +1,10 @@
+data/corpus/*.xhtml binary
+data/corpus/manifest.json text eol=lf
+eval/golden/*.jsonl text eol=lf
+eval/cache/*.npy binary
+eval/cache/manifest.json text eol=lf
+eval/baseline.json text eol=lf
+*.png binary
+eval/drift/*.jsonl text eol=lf
+eval/drift/*.json text eol=lf
+eval/drift/*.npy binary

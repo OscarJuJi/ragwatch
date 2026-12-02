@@ -1,0 +1,163 @@
+groups:
+  - name: ragwatch-alerts
+    rules:
+      - alert: RagAvailabilityFastBurn
+        expr: (rag:ask_error_budget_burn:rate1h > 14.4) and (rag:ask_error_budget_burn:rate5m > 14.4)
+        labels:
+          severity: page
+        annotations:
+          summary: "/v1/ask is rapidly spending its availability error budget"
+          runbook_url: docs/runbooks/RagAvailabilityFastBurn.md
+
+      - alert: RagAvailabilitySlowBurn
+        expr: (rag:ask_error_budget_burn:rate6h > 6) and (rag:ask_error_budget_burn:rate30m > 6)
+        labels:
+          severity: ticket
+        annotations:
+          summary: "/v1/ask is persistently spending its availability error budget"
+          runbook_url: docs/runbooks/RagAvailabilitySlowBurn.md
+
+      - alert: RagLatencyP95High
+        expr: rag:ask_latency_p95_seconds:rate5m > 12
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "/v1/ask p95 latency is above 12 seconds"
+          runbook_url: docs/runbooks/RagLatencyP95High.md
+
+      - alert: LlmTtftHigh
+        expr: |
+          histogram_quantile(
+            0.95, sum by (provider, le) (rate(llm_time_to_first_token_seconds_bucket[5m]))
+          ) > 3
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.provider }} p95 time to first token is above 3 seconds"
+          runbook_url: docs/runbooks/LlmTtftHigh.md
+
+      - alert: LlmProviderErrors
+        expr: |
+          sum by (provider) (rate(llm_requests_total{status="error"}[5m]))
+          / (sum by (provider) (rate(llm_requests_total{status=~"ok|error"}[5m])) > 0)
+          > 0.10
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $labels.provider }} generation error ratio is above 10%"
+          runbook_url: docs/runbooks/LlmProviderErrors.md
+
+      - alert: LlmCircuitOpen
+        expr: llm_circuit_state == 2
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $labels.provider }} circuit breaker is open"
+          runbook_url: docs/runbooks/LlmCircuitOpen.md
+
+      - alert: LlmRateLimited
+        expr: |
+          sum by (provider) (rate(llm_errors_total{error_type="rate_limit"}[5m]))
+          / (sum by (provider) (rate(llm_requests_total{status=~"ok|error"}[5m])) > 0)
+          > 0.05
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.provider }} upstream rate-limit ratio is above 5%"
+          runbook_url: docs/runbooks/LlmRateLimited.md
+
+      - alert: LlmQuotaBurn
+        # Each API process tracks its own caps. Project its recent consumption to UTC
+        # midnight. A depleted quota also qualifies after traffic stops.
+        expr: |
+          (min by (provider, instance) (llm_quota_remaining) <= 0)
+          or
+          (
+            min by (provider, instance) (llm_quota_remaining)
+            < sum by (provider, instance) (rate(llm_requests_total{status=~"ok|error"}[1h]))
+              * (86400 - (time() % 86400))
+          )
+          or
+          (min by (provider, instance) (llm_quota_remaining_cost_usd) <= 0)
+          or
+          (
+            min by (provider, instance) (llm_quota_remaining_cost_usd)
+            < sum by (provider, instance) (rate(llm_cost_usd_total[1h]))
+              * (86400 - (time() % 86400))
+          )
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.provider }} daily quota is exhausted or projected to run out before UTC midnight"
+          runbook_url: docs/runbooks/LlmQuotaBurn.md
+
+      - alert: LlmPromptTruncation
+        expr: sum by (provider, model) (increase(llm_prompt_truncated_total[15m])) > 0
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.provider }} truncated a prompt for {{ $labels.model }} in the past 15 minutes"
+          runbook_url: docs/runbooks/LlmPromptTruncation.md
+
+      - alert: RagFaithfulnessDegraded
+        expr: |
+          (rag:faithfulness_mean:ratio1h < 0.80)
+          and (rag:faithfulness_samples:count1h >= 20)
+          and on () (rag:faithfulness_alert_enabled == 1)
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Rolling judge faithfulness is below 0.80"
+          runbook_url: docs/runbooks/RagFaithfulnessDegraded.md
+
+      - alert: RagCitationValidityLow
+        expr: rag:citation_validity:ratio30m < 0.98
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Citation validity is below 98% over the past 30 minutes"
+          runbook_url: docs/runbooks/RagCitationValidityLow.md
+
+      - alert: RagQueryDrift
+        # Topic mix is informational until baselined on live traffic (design §9).
+        expr: |
+          (
+            rag_drift_score{method=~"ood_rate|lang_es_share"}
+            > rag_drift_threshold{method=~"ood_rate|lang_es_share"}
+          )
+          and on (instance) (
+            (rag_drift_report_timestamp_seconds > 0)
+            and (rag_drift_report_timestamp_seconds <= time())
+            and (time() - rag_drift_report_timestamp_seconds < 600)
+          )
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.method }} drift is above its calibrated threshold"
+          runbook_url: docs/runbooks/RagQueryDrift.md
+
+      - alert: DependencyDown
+        expr: (up == 0) or (rag_dependency_up == 0)
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "A scraped service or an API dependency is down"
+          runbook_url: docs/runbooks/DependencyDown.md
+
+      - alert: RagWorkerJobStale
+        expr: |
+          (rag:worker_job_age_seconds{job="judge"} > 180)
+          or (rag:worker_job_age_seconds{job="drift"} > 900)
+          or (rag:worker_job_age_seconds{job="retention"} > 93600)
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Worker job {{ $labels.job }} has not finished successfully within its expected interval"
+          runbook_url: docs/runbooks/RagWorkerJobStale.md

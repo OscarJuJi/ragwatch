@@ -1,0 +1,33 @@
+{
+  "config_sha256": "7d9493cd3521be09f0d6257fc397165dd3f4a6374d5e1c509f85e46f0ceb02eb",
+  "dataset_version": "a55a0b631e4715281d53ccf3d5c7e6edb0f4e9389614add2fd192d730a29f391",
+  "index_version": "cd8703cabd64",
+  "mlflow": {
+    "run_id": "7c4def602df54c5bbccb0e9d13404fac",
+    "url": "http://127.0.0.1:5500/#/experiments/1/runs/7c4def602df54c5bbccb0e9d13404fac"
+  },
+  "n_questions": 140,
+  "retriever": "hybrid-minilm",
+  "summary": {
+    "article": {
+      "mrr_at_10": 0.8359807256235827,
+      "ndcg_at_10": 0.8595706885270921,
+      "recall_at": {
+        "1": 0.6526190476190475,
+        "10": 0.9833333333333335,
+        "3": 0.8911904761904762,
+        "5": 0.9333333333333335
+      }
+    },
+    "provision": {
+      "mrr_at_10": 0.8151077097505669,
+      "ndcg_at_10": 0.8253804440361888,
+      "recall_at": {
+        "1": 0.6010714285714286,
+        "10": 0.9441666666666667,
+        "3": 0.8407142857142856,
+        "5": 0.8953571428571429
+      }
+    }
+  }
+}

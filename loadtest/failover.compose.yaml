@@ -1,0 +1,39 @@
+# Opt-in local outage drill. Use after compose.yaml and target only the canary.
+services:
+  api-canary:
+    environment:
+      RAGWATCH_RELEASE: m7-failover-drill
+      RAGWATCH_OLLAMA_URL: http://drill-ollama:11434
+      RAGWATCH_PRIMARY_PROVIDER: ollama
+      RAGWATCH_SECONDARY_PROVIDER: omniroute
+      RAGWATCH_OMNIROUTE_BASE_URL: http://drill-omniroute:8080/v1
+      RAGWATCH_OMNIROUTE_MODEL: fixture-omniroute
+      RAGWATCH_OMNIROUTE_API_KEY: fixture-local
+      RAGWATCH_OMNIROUTE_RPM: "12"
+      RAGWATCH_OMNIROUTE_DAILY_REQUESTS: "4"
+      RAGWATCH_OMNIROUTE_DAILY_COST_USD: ""
+      RAGWATCH_FAULT_STAGE_DELAY_MS: ""
+    depends_on:
+      drill-ollama:
+        condition: service_started
+      drill-omniroute:
+        condition: service_started
+
+  drill-ollama:
+    image: nginx:1.30.3-alpine
+    profiles: [canary]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./loadtest/ollama-drill.conf:/etc/nginx/nginx.conf:ro
+
+  drill-omniroute:
+    image: python:3.11-slim
+    profiles: [canary]
+    user: "10001:10001"
+    environment:
+      FIXTURE_MODEL: fixture-omniroute
+      FIXTURE_REQUIRE_MODEL_AUTH: "1"
+    command: ["python", "/fixture/failover_nim.py"]
+    volumes:
+      - ./loadtest/failover_nim.py:/fixture/failover_nim.py:ro

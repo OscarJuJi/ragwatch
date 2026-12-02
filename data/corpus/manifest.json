@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "slug": "ai_act",
+      "celex": "32024R1689",
+      "file": "ai_act.xhtml",
+      "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+      "bytes": 1262391,
+      "source_url": "http://publications.europa.eu/resource/celex/32024R1689",
+      "resolved_url": "http://publications.europa.eu/resource/cellar/dc8116a1-3fe6-11ef-865a-01aa75ed71a1.0006.03/DOC_1",
+      "retrieved_at": "2026-09-28T04:46:31+00:00"
+    },
+    {
+      "slug": "gdpr",
+      "celex": "32016R0679",
+      "file": "gdpr.xhtml",
+      "sha256": "962539af03738bf552319ff4ce42d69e5f95a576307c4dfed7bf87e81b646b9d",
+      "bytes": 806864,
+      "source_url": "http://publications.europa.eu/resource/celex/32016R0679",
+      "resolved_url": "http://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0006.03/DOC_1",
+      "retrieved_at": "2026-09-28T04:46:31+00:00"
+    }
+  ]
+}

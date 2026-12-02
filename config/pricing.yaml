@@ -1,0 +1,5 @@
+# USD per million tokens, keyed by "<provider>/<model>".
+# Configure rates for paid OmniRoute models or combos under "omniroute/<model-or-combo>"
+# to account for their spend in the metrics and budget.
+"ollama/qwen3:8b": {input: 0.0, output: 0.0}
+"nim/nvidia/nemotron-3-super-120b-a12b": {input: 0.0, output: 0.0}
